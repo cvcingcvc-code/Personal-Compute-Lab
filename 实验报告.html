@@ -39,6 +39,14 @@
 </head>
 <body>
 <div class="wrap">
+<div style="background:#fff7ed;border:1px solid #fdba74;border-left:5px solid #ea580c;border-radius:10px;padding:16px 20px;margin-bottom:20px;color:#7c2d12;font-size:14px;line-height:1.7">
+<strong>⚠️ 本文为 v0.1 历史存档</strong>，实测数字保持原样未改动。但文中三处结论已在 v0.2 用对照实验推翻：
+①「CPU/GPU 输出完全一致」实为 0.0274% 像素差 1 个色阶；
+②「本机 GTX 1660 Ti 没有 Tensor Core」为误判——该卡计算能力 7.5，<strong>具备 Tensor Core</strong>；
+③ FP16 产出 NaN 的真实原因是 <strong>cuDNN fp16 卷积在输入通道 ≥128 时算错</strong>，而非缺少 Tensor Core。
+修订后的结论见 <code>docs/V02_REVIEW.md</code>。
+</div>
+
   <header>
     <h1>GPU 算力入门实验报告</h1>
     <p>CPU vs GPU 矩阵乘法 · 预热 / 同步 / 重复测试 · 显存与速度 · 全部数据来自本机真实运行</p>
