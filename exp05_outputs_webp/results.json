@@ -1,0 +1,273 @@
+{
+  "experiment": "05 图片批量处理",
+  "measured_at": "2026-12-09T22:59:38",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "settings": {
+    "ops": [
+      "denoise",
+      "resize"
+    ],
+    "device": "cpu",
+    "tile": 256,
+    "scale_out": null,
+    "format": "webp",
+    "quality": 82,
+    "tile_pad": 16,
+    "dtype": "float32",
+    "n_images": 6,
+    "warmup": "每个进程只加载一次模型，首张包含首次调用开销"
+  },
+  "summary": {
+    "total_ms": 2480.5,
+    "per_image_mean_ms": 413.4,
+    "per_image_median_ms": 402.0,
+    "images_per_minute": 145.13,
+    "input_bytes_total": 320496,
+    "output_bytes_total": 38504
+  },
+  "records": [
+    {
+      "input": "noise_flat.png",
+      "input_bytes": 120945,
+      "input_size": [
+        260,
+        200
+      ],
+      "denoise_method": "opencv_fastNlMeans(h=10)",
+      "resize_from": [
+        260,
+        200
+      ],
+      "resize_to": [
+        640,
+        492
+      ],
+      "filter": "lanczos",
+      "output": "noise_flat_denoise_resize.webp",
+      "output_bytes": 1144,
+      "output_size": [
+        640,
+        492
+      ],
+      "ops": [
+        "denoise",
+        "resize"
+      ],
+      "stages_ms": {
+        "read_decode": 12.04,
+        "compute": 553.05,
+        "write": 175.03
+      },
+      "total_ms": 740.12,
+      "size_change_pct": -99.1
+    },
+    {
+      "input": "real_case_degraded.png",
+      "input_bytes": 133331,
+      "input_size": [
+        256,
+        256
+      ],
+      "denoise_method": "opencv_fastNlMeans(h=10)",
+      "resize_from": [
+        256,
+        256
+      ],
+      "resize_to": [
+        640,
+        640
+      ],
+      "filter": "lanczos",
+      "output": "real_case_degraded_denoise_resize.webp",
+      "output_bytes": 9304,
+      "output_size": [
+        640,
+        640
+      ],
+      "ops": [
+        "denoise",
+        "resize"
+      ],
+      "stages_ms": {
+        "read_decode": 1.72,
+        "compute": 313.75,
+        "write": 61.54
+      },
+      "total_ms": 377.01,
+      "size_change_pct": -93.0
+    },
+    {
+      "input": "scene_a.png",
+      "input_bytes": 3585,
+      "input_size": [
+        360,
+        270
+      ],
+      "denoise_method": "opencv_fastNlMeans(h=10)",
+      "resize_from": [
+        360,
+        270
+      ],
+      "resize_to": [
+        640,
+        480
+      ],
+      "filter": "lanczos",
+      "output": "scene_a_denoise_resize.webp",
+      "output_bytes": 4592,
+      "output_size": [
+        640,
+        480
+      ],
+      "ops": [
+        "denoise",
+        "resize"
+      ],
+      "stages_ms": {
+        "read_decode": 1.03,
+        "compute": 383.41,
+        "write": 44.92
+      },
+      "total_ms": 429.36,
+      "size_change_pct": 28.1
+    },
+    {
+      "input": "scene_b.png",
+      "input_bytes": 3217,
+      "input_size": [
+        320,
+        240
+      ],
+      "denoise_method": "opencv_fastNlMeans(h=10)",
+      "resize_from": [
+        320,
+        240
+      ],
+      "resize_to": [
+        640,
+        480
+      ],
+      "filter": "lanczos",
+      "output": "scene_b_denoise_resize.webp",
+      "output_bytes": 4426,
+      "output_size": [
+        640,
+        480
+      ],
+      "ops": [
+        "denoise",
+        "resize"
+      ],
+      "stages_ms": {
+        "read_decode": 0.85,
+        "compute": 310.28,
+        "write": 60.32
+      },
+      "total_ms": 371.46,
+      "size_change_pct": 37.6
+    },
+    {
+      "input": "scene_b_lowres_noisy.png",
+      "input_bytes": 40230,
+      "input_size": [
+        160,
+        120
+      ],
+      "denoise_method": "opencv_fastNlMeans(h=10)",
+      "resize_from": [
+        160,
+        120
+      ],
+      "resize_to": [
+        640,
+        480
+      ],
+      "filter": "lanczos",
+      "output": "scene_b_lowres_noisy_denoise_resize.webp",
+      "output_bytes": 4330,
+      "output_size": [
+        640,
+        480
+      ],
+      "ops": [
+        "denoise",
+        "resize"
+      ],
+      "stages_ms": {
+        "read_decode": 1.22,
+        "compute": 89.0,
+        "write": 45.36
+      },
+      "total_ms": 135.58,
+      "size_change_pct": -89.2
+    },
+    {
+      "input": "text_card.png",
+      "input_bytes": 19188,
+      "input_size": [
+        360,
+        270
+      ],
+      "denoise_method": "opencv_fastNlMeans(h=10)",
+      "resize_from": [
+        360,
+        270
+      ],
+      "resize_to": [
+        640,
+        480
+      ],
+      "filter": "lanczos",
+      "output": "text_card_denoise_resize.webp",
+      "output_bytes": 14708,
+      "output_size": [
+        640,
+        480
+      ],
+      "ops": [
+        "denoise",
+        "resize"
+      ],
+      "stages_ms": {
+        "read_decode": 0.87,
+        "compute": 378.65,
+        "write": 47.43
+      },
+      "total_ms": 426.94,
+      "size_change_pct": -23.3
+    }
+  ],
+  "telemetry_after": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "0",
+    "temp_c": "61",
+    "power_w": "3.27",
+    "clock_sm_mhz": "300",
+    "sampled_at": "2026-12-09T22:59:39",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "known_limits": [
+    "首张图片包含模型首次调用的库初始化开销，均值会略高",
+    "阶段耗时按顺序相加，不含 Python 解释器与操作系统调度抖动",
+    "显存峰值为单张处理期间的分配峰值，不含模型常驻权重之外的开销"
+  ]
+}

@@ -1,0 +1,5 @@
+﻿name,encoder,status,mean_sec,std_sec,output_mib,resolution,error
+cpu_x264_720p,libx264,ok,2.6651,0.1436,1.91,1280x720,
+gpu_nvenc_720p,h264_nvenc,ok,0.8919,0.0708,2.24,1280x720,
+cpu_x264_360p,libx264,ok,1.6659,0.2878,1.84,scaled to 360p,
+gpu_nvenc_360p,h264_nvenc,ok,1.3332,0.0547,2.03,scaled to 360p,

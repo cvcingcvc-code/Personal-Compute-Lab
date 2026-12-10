@@ -1,0 +1,3 @@
+# 实验 03 使用外部 FFmpeg 可执行程序，Python 侧无额外依赖
+# 要求 ffmpeg 在 PATH 中，且包含 libx264 与 h264_nvenc 编码器
+-r base.txt

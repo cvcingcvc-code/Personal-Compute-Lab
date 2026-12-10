@@ -1,0 +1,453 @@
+{
+  "experiment": "R1 矩阵乘法计时精度审计",
+  "measured_at": "2026-12-09T22:45:41",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "cpu_parallelism": {
+    "torch_num_threads": 6,
+    "torch_num_interop_threads": 6,
+    "omp_num_threads": "N/A"
+  },
+  "timer": {
+    "min_delta_ns": 100.0,
+    "median_delta_ns": 200.0,
+    "clock": "QueryPerformanceCounter()"
+  },
+  "gpu_sync_overhead": {
+    "available": true,
+    "n": 50,
+    "mean_ms": 0.0061,
+    "median_ms": 0.0051,
+    "min_ms": 0.0048,
+    "max_ms": 0.045,
+    "p05_ms": 0.0049,
+    "p95_ms": 0.007,
+    "std_ms": 0.0056,
+    "cv_pct": 91.43
+  },
+  "gpu_launch_overhead": {
+    "available": true,
+    "n": 50,
+    "mean_ms": 0.0418,
+    "median_ms": 0.0411,
+    "min_ms": 0.0405,
+    "max_ms": 0.0551,
+    "p05_ms": 0.0407,
+    "p95_ms": 0.045,
+    "std_ms": 0.0023,
+    "cv_pct": 5.5
+  },
+  "sizes": [
+    {
+      "size": 128,
+      "flops": 4194304,
+      "cpu": {
+        "method_a_wall": {
+          "n": 20,
+          "mean_ms": 0.0812,
+          "median_ms": 0.0771,
+          "min_ms": 0.0727,
+          "max_ms": 0.1238,
+          "p05_ms": 0.0728,
+          "p95_ms": 0.1107,
+          "std_ms": 0.0127,
+          "cv_pct": 15.62
+        },
+        "method_c_batched": {
+          "n": 3,
+          "mean_ms": 0.0272,
+          "median_ms": 0.024,
+          "min_ms": 0.0223,
+          "max_ms": 0.0352,
+          "p05_ms": 0.0223,
+          "p95_ms": 0.0352,
+          "std_ms": 0.0057,
+          "cv_pct": 20.94
+        },
+        "single_thread_wall": {
+          "n": 10,
+          "mean_ms": 0.0945,
+          "median_ms": 0.0939,
+          "min_ms": 0.0933,
+          "max_ms": 0.0973,
+          "p05_ms": 0.0933,
+          "p95_ms": 0.0973,
+          "std_ms": 0.0014,
+          "cv_pct": 1.5
+        },
+        "multi_over_single_time_ratio": 0.86,
+        "multithread_speedup_x": 1.16
+      },
+      "gpu": {
+        "method_a_wall": {
+          "n": 20,
+          "mean_ms": 0.0751,
+          "median_ms": 0.0715,
+          "min_ms": 0.0705,
+          "max_ms": 0.1184,
+          "p05_ms": 0.0709,
+          "p95_ms": 0.0842,
+          "std_ms": 0.0104,
+          "cv_pct": 13.88
+        },
+        "method_b_events": {
+          "n": 20,
+          "mean_ms": 0.1245,
+          "median_ms": 0.1197,
+          "min_ms": 0.1172,
+          "max_ms": 0.1556,
+          "p05_ms": 0.1175,
+          "p95_ms": 0.1536,
+          "std_ms": 0.0108,
+          "cv_pct": 8.67
+        },
+        "method_c_batched": {
+          "n": 3,
+          "mean_ms": 0.0627,
+          "median_ms": 0.064,
+          "min_ms": 0.0568,
+          "max_ms": 0.0672,
+          "p05_ms": 0.0568,
+          "p95_ms": 0.0672,
+          "std_ms": 0.0044,
+          "cv_pct": 6.97
+        },
+        "vram_peak_mib": 8.31,
+        "trial_means_ms": [
+          0.1067,
+          0.1111,
+          0.1061
+        ],
+        "trial_spread_pct": 4.71,
+        "sync_share_pct_of_method_a": 10.5,
+        "event_vs_batched_gap_pct": 87.0
+      },
+      "speedup": {
+        "naive_mean_ratio": 1.08,
+        "median_ratio": 1.08,
+        "batched_ratio": 0.38,
+        "events_ratio": 0.64
+      }
+    },
+    {
+      "size": 256,
+      "flops": 33554432,
+      "cpu": {
+        "method_a_wall": {
+          "n": 20,
+          "mean_ms": 0.154,
+          "median_ms": 0.1509,
+          "min_ms": 0.148,
+          "max_ms": 0.1845,
+          "p05_ms": 0.1481,
+          "p95_ms": 0.1628,
+          "std_ms": 0.0083,
+          "cv_pct": 5.38
+        },
+        "method_c_batched": {
+          "n": 3,
+          "mean_ms": 0.1345,
+          "median_ms": 0.1371,
+          "min_ms": 0.1284,
+          "max_ms": 0.138,
+          "p05_ms": 0.1284,
+          "p95_ms": 0.138,
+          "std_ms": 0.0043,
+          "cv_pct": 3.21
+        }
+      },
+      "gpu": {
+        "method_a_wall": {
+          "n": 20,
+          "mean_ms": 0.1096,
+          "median_ms": 0.1074,
+          "min_ms": 0.1057,
+          "max_ms": 0.1236,
+          "p05_ms": 0.1059,
+          "p95_ms": 0.1186,
+          "std_ms": 0.0047,
+          "cv_pct": 4.26
+        },
+        "method_b_events": {
+          "n": 20,
+          "mean_ms": 0.1224,
+          "median_ms": 0.1188,
+          "min_ms": 0.117,
+          "max_ms": 0.1556,
+          "p05_ms": 0.1178,
+          "p95_ms": 0.1352,
+          "std_ms": 0.0087,
+          "cv_pct": 7.14
+        },
+        "method_c_batched": {
+          "n": 3,
+          "mean_ms": 0.0615,
+          "median_ms": 0.0647,
+          "min_ms": 0.0529,
+          "max_ms": 0.0668,
+          "p05_ms": 0.0529,
+          "p95_ms": 0.0668,
+          "std_ms": 0.0061,
+          "cv_pct": 9.91
+        },
+        "vram_peak_mib": 8.88,
+        "trial_means_ms": [
+          0.1099,
+          0.1124,
+          0.1135
+        ],
+        "trial_spread_pct": 3.28,
+        "sync_share_pct_of_method_a": 39.8,
+        "event_vs_batched_gap_pct": 83.6
+      },
+      "speedup": {
+        "naive_mean_ratio": 1.41,
+        "median_ratio": 1.41,
+        "batched_ratio": 2.12,
+        "events_ratio": 1.27
+      }
+    },
+    {
+      "size": 1024,
+      "flops": 2147483648,
+      "cpu": {
+        "method_a_wall": {
+          "n": 20,
+          "mean_ms": 8.2525,
+          "median_ms": 8.405,
+          "min_ms": 7.3213,
+          "max_ms": 8.7148,
+          "p05_ms": 7.4555,
+          "p95_ms": 8.6656,
+          "std_ms": 0.4246,
+          "cv_pct": 5.14
+        },
+        "method_c_batched": {
+          "n": 3,
+          "mean_ms": 8.1462,
+          "median_ms": 8.0647,
+          "min_ms": 7.7836,
+          "max_ms": 8.5902,
+          "p05_ms": 7.7836,
+          "p95_ms": 8.5902,
+          "std_ms": 0.3343,
+          "cv_pct": 4.1
+        },
+        "single_thread_wall": {
+          "n": 10,
+          "mean_ms": 24.8118,
+          "median_ms": 25.2763,
+          "min_ms": 20.8824,
+          "max_ms": 29.4979,
+          "p05_ms": 20.8824,
+          "p95_ms": 29.4979,
+          "std_ms": 2.9016,
+          "cv_pct": 11.69
+        },
+        "multi_over_single_time_ratio": 0.33,
+        "multithread_speedup_x": 3.01
+      },
+      "gpu": {
+        "method_a_wall": {
+          "n": 20,
+          "mean_ms": 1.158,
+          "median_ms": 1.154,
+          "min_ms": 1.1394,
+          "max_ms": 1.1949,
+          "p05_ms": 1.14,
+          "p95_ms": 1.1822,
+          "std_ms": 0.0152,
+          "cv_pct": 1.32
+        },
+        "method_b_events": {
+          "n": 20,
+          "mean_ms": 1.1596,
+          "median_ms": 1.1586,
+          "min_ms": 1.1551,
+          "max_ms": 1.1756,
+          "p05_ms": 1.1551,
+          "p95_ms": 1.1674,
+          "std_ms": 0.0047,
+          "cv_pct": 0.4
+        },
+        "method_c_batched": {
+          "n": 3,
+          "mean_ms": 1.1248,
+          "median_ms": 1.1247,
+          "min_ms": 1.1245,
+          "max_ms": 1.1251,
+          "p05_ms": 1.1245,
+          "p95_ms": 1.1251,
+          "std_ms": 0.0003,
+          "cv_pct": 0.02
+        },
+        "vram_peak_mib": 20.12,
+        "trial_means_ms": [
+          1.1637,
+          1.1539,
+          1.1413
+        ],
+        "trial_spread_pct": 1.96,
+        "sync_share_pct_of_method_a": 2.5,
+        "event_vs_batched_gap_pct": 3.0
+      },
+      "speedup": {
+        "naive_mean_ratio": 7.13,
+        "median_ratio": 7.28,
+        "batched_ratio": 7.17,
+        "events_ratio": 7.25
+      }
+    },
+    {
+      "size": 4096,
+      "flops": 137438953472,
+      "cpu": {
+        "method_a_wall": {
+          "n": 20,
+          "mean_ms": 440.8107,
+          "median_ms": 440.1649,
+          "min_ms": 402.6181,
+          "max_ms": 495.38,
+          "p05_ms": 405.3769,
+          "p95_ms": 492.4842,
+          "std_ms": 25.864,
+          "cv_pct": 5.87
+        },
+        "method_c_batched": {
+          "n": 3,
+          "mean_ms": 425.1991,
+          "median_ms": 420.6958,
+          "min_ms": 414.0419,
+          "max_ms": 440.8595,
+          "p05_ms": 414.0419,
+          "p95_ms": 440.8595,
+          "std_ms": 11.4019,
+          "cv_pct": 2.68
+        }
+      },
+      "gpu": {
+        "method_a_wall": {
+          "n": 20,
+          "mean_ms": 59.4143,
+          "median_ms": 59.3207,
+          "min_ms": 58.8328,
+          "max_ms": 60.0804,
+          "p05_ms": 58.8906,
+          "p95_ms": 60.0549,
+          "std_ms": 0.3501,
+          "cv_pct": 0.59
+        },
+        "method_b_events": {
+          "n": 20,
+          "mean_ms": 59.8238,
+          "median_ms": 59.8336,
+          "min_ms": 59.3244,
+          "max_ms": 60.2522,
+          "p05_ms": 59.3393,
+          "p95_ms": 60.2299,
+          "std_ms": 0.263,
+          "cv_pct": 0.44
+        },
+        "method_c_batched": {
+          "n": 3,
+          "mean_ms": 59.6838,
+          "median_ms": 59.7277,
+          "min_ms": 59.5866,
+          "max_ms": 59.737,
+          "p05_ms": 59.5866,
+          "p95_ms": 59.737,
+          "std_ms": 0.0688,
+          "cv_pct": 0.12
+        },
+        "vram_peak_mib": 200.12,
+        "trial_means_ms": [
+          59.9708,
+          59.9793,
+          60.0322
+        ],
+        "trial_spread_pct": 0.1,
+        "sync_share_pct_of_method_a": -0.7,
+        "event_vs_batched_gap_pct": 0.2
+      },
+      "speedup": {
+        "naive_mean_ratio": 7.42,
+        "median_ratio": 7.42,
+        "batched_ratio": 7.04,
+        "events_ratio": 7.36
+      }
+    }
+  ],
+  "telemetry_before": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "83",
+    "temp_c": "60",
+    "power_w": "22.66",
+    "clock_sm_mhz": "1140",
+    "sampled_at": "2026-12-09T22:45:43",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "known_limits": [
+    "nvidia-smi 为瞬时采样，不能代表峰值功耗或最高温度",
+    "CUDA Event 只测内核区间，不含发令与主机侧调度",
+    "CPU 计时被系统调度影响，Windows 上抖动通常大于 GPU"
+  ],
+  "baseline_reference": {
+    "128": 0.018,
+    "256": 0.126,
+    "512": 0.926,
+    "1024": 7.971,
+    "1536": 27.239,
+    "2048": 63.662,
+    "3072": 178.106,
+    "4096": 486.205
+  },
+  "baseline_reference_gpu": {
+    "128": 0.074,
+    "256": 0.083,
+    "512": 0.239,
+    "1024": 1.169,
+    "1536": 3.676,
+    "2048": 8.619,
+    "3072": 28.325,
+    "4096": 61.814
+  },
+  "telemetry_after": {
+    "gpu_util_pct": "100",
+    "mem_used_mib": "111",
+    "temp_c": "66",
+    "power_w": "31.41",
+    "clock_sm_mhz": "1815",
+    "sampled_at": "2026-12-09T22:46:08",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "cross_process_repeatability": {
+    "n": 128,
+    "per_process_median_ms": [
+      0.0224,
+      0.0224,
+      0.022,
+      0.0221,
+      0.0222
+    ],
+    "spread_pct": 1.82,
+    "note": "同机同码不同进程，20 次重复的中位数"
+  }
+}

@@ -1,0 +1,4 @@
+# 实验 02 只需要 base.txt 中的 torch / numpy / Pillow
+# 本项目自行实现 RRDBNet，不依赖 basicsr / facexlib / gfpgan
+# 若需要启用 GFPGAN，请自行审查其非商业许可条款与 Python 3.13 兼容性
+-r base.txt

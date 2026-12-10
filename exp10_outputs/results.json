@@ -1,0 +1,92 @@
+{
+  "experiment": "10 CPU/GPU 数据传输成本",
+  "measured_at": "2026-12-09T23:08:56",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "dtype": "float32",
+  "known_limits": [
+    "pinned 内存需要锁定物理页，占用系统内存，生产环境要限制数量",
+    "non_blocking 只有在 pinned 内存下才真正异步",
+    "PCIe 通道数未从系统读取，未做硬件规格对照"
+  ],
+  "transfers": [
+    {
+      "size_mib": 1,
+      "h2d_ms": 0.32,
+      "h2d_gbps": 3.05,
+      "h2d_pinned_ms": 0.1995,
+      "h2d_pinned_gbps": 4.9,
+      "d2h_roundtrip_ms": 0.6863
+    },
+    {
+      "size_mib": 8,
+      "h2d_ms": 2.2246,
+      "h2d_gbps": 3.51,
+      "h2d_pinned_ms": 1.3332,
+      "h2d_pinned_gbps": 5.86,
+      "d2h_roundtrip_ms": 3.1254
+    },
+    {
+      "size_mib": 32,
+      "h2d_ms": 5.835,
+      "h2d_gbps": 5.36,
+      "h2d_pinned_ms": 5.2776,
+      "h2d_pinned_gbps": 5.92,
+      "d2h_roundtrip_ms": 11.5051
+    },
+    {
+      "size_mib": 128,
+      "h2d_ms": 22.8526,
+      "h2d_gbps": 5.47,
+      "h2d_pinned_ms": 20.7349,
+      "h2d_pinned_gbps": 6.03,
+      "d2h_roundtrip_ms": 44.3183
+    },
+    {
+      "size_mib": 512,
+      "h2d_ms": 93.723,
+      "h2d_gbps": 5.33,
+      "h2d_pinned_ms": 82.7282,
+      "h2d_pinned_gbps": 6.04,
+      "d2h_roundtrip_ms": 278.9866
+    }
+  ],
+  "compute_vs_transfer": {
+    "transfer_256mib_ms": 43.4006,
+    "matmul_2048_ms": 5.5278,
+    "equivalent_matmul_count": 7.9,
+    "interpretation": "一次 256 MiB 传输的时间，等于做这么多次 2048 矩阵乘法的耗时"
+  },
+  "telemetry_after": {
+    "gpu_util_pct": "81",
+    "mem_used_mib": "595",
+    "temp_c": "66",
+    "power_w": "31.67",
+    "clock_sm_mhz": "1830",
+    "sampled_at": "2026-12-09T23:09:02",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "summary": {
+    "peak_h2d_gbps": 5.47,
+    "peak_at_mib": 128,
+    "peak_h2d_pinned_gbps": 6.04
+  }
+}

@@ -1,0 +1,7 @@
+﻿input,input_bytes,input_size,output,output_bytes,output_size,total_ms,size_change_pct,vram_peak_mib,tile_used,denoise_method
+noise_flat.png,120945,"[260, 200]",noise_flat_denoise_resize.webp,1144,"[640, 492]",740.12,-99.1,,,opencv_fastNlMeans(h=10)
+real_case_degraded.png,133331,"[256, 256]",real_case_degraded_denoise_resize.webp,9304,"[640, 640]",377.01,-93.0,,,opencv_fastNlMeans(h=10)
+scene_a.png,3585,"[360, 270]",scene_a_denoise_resize.webp,4592,"[640, 480]",429.36,28.1,,,opencv_fastNlMeans(h=10)
+scene_b.png,3217,"[320, 240]",scene_b_denoise_resize.webp,4426,"[640, 480]",371.46,37.6,,,opencv_fastNlMeans(h=10)
+scene_b_lowres_noisy.png,40230,"[160, 120]",scene_b_lowres_noisy_denoise_resize.webp,4330,"[640, 480]",135.58,-89.2,,,opencv_fastNlMeans(h=10)
+text_card.png,19188,"[360, 270]",text_card_denoise_resize.webp,14708,"[640, 480]",426.94,-23.3,,,opencv_fastNlMeans(h=10)

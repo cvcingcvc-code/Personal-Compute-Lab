@@ -1,0 +1,110 @@
+{
+  "experiment": "12 MNIST 训练",
+  "measured_at": "2026-12-09T23:09:35",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "settings": {
+    "epochs": 2,
+    "batch_size": 128,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "dataset": "MNIST 60000/10000"
+  },
+  "runs": [
+    {
+      "device": "cuda",
+      "n_params": 105866,
+      "epochs": 2,
+      "batch_size": 128,
+      "lr": 0.001,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.3103,
+          "train_acc": 0.9075,
+          "val_loss": 0.0653,
+          "val_acc": 0.9784,
+          "epoch_sec": 15.89,
+          "steps_per_sec": 29.5
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.0903,
+          "train_acc": 0.9735,
+          "val_loss": 0.0459,
+          "val_acc": 0.9843,
+          "epoch_sec": 19.46,
+          "steps_per_sec": 24.1
+        }
+      ],
+      "total_sec": 39.83,
+      "final_val_acc": 0.9843,
+      "samples_per_sec": 3012.8,
+      "vram_peak_mib": 68.4
+    },
+    {
+      "device": "cpu",
+      "n_params": 105866,
+      "epochs": 2,
+      "batch_size": 128,
+      "lr": 0.001,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.3212,
+          "train_acc": 0.9013,
+          "val_loss": 0.0788,
+          "val_acc": 0.9755,
+          "epoch_sec": 27.56,
+          "steps_per_sec": 17.0
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.0987,
+          "train_acc": 0.9702,
+          "val_loss": 0.0475,
+          "val_acc": 0.985,
+          "epoch_sec": 28.47,
+          "steps_per_sec": 16.5
+        }
+      ],
+      "total_sec": 62.6,
+      "final_val_acc": 0.985,
+      "samples_per_sec": 1917.0,
+      "vram_peak_mib": null
+    }
+  ],
+  "known_limits": [
+    "两个设备跑相同 epoch 数，不做早停",
+    "首次运行包含 MNIST 下载时间，未计入 epoch 计时",
+    "小网络，验证集准确率不代表工程上限"
+  ],
+  "chart": "mnist_curves.png",
+  "telemetry_after": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "213",
+    "temp_c": "62",
+    "power_w": "3.18",
+    "clock_sm_mhz": "300",
+    "sampled_at": "2026-12-09T23:12:08",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  }
+}

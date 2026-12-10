@@ -1,0 +1,140 @@
+{
+  "experiment": "16 LoRA 微调可行性验证",
+  "measured_at": "2026-12-09T23:31:11",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "settings": {
+    "steps": 30,
+    "batch": 8,
+    "seq": 64,
+    "lr": 0.001,
+    "lora_rank": 8,
+    "model": "自建 TinyLM：vocab1000/d128/4层/4头",
+    "data": "随机 token（合成），只看资源与 loss 趋势"
+  },
+  "runs": [
+    {
+      "mode": "full",
+      "device": "cuda",
+      "lora_r": null,
+      "linear_layers_replaced": 0,
+      "total": 1049344,
+      "total_m": 1.049,
+      "trainable_params": 1049344,
+      "trainable_pct": 100.0,
+      "steps": 30,
+      "step_sec_mean": 0.0515,
+      "total_sec": 1.55,
+      "loss_first": 7.0227,
+      "loss_last": 7.015,
+      "loss_drop_pct": 0.11,
+      "loss_curve": [
+        7.0227,
+        7.0935,
+        7.0773,
+        7.05,
+        7.0173,
+        7.0562,
+        7.0686,
+        7.0025,
+        7.0597,
+        7.1096
+      ],
+      "vram_peak_mib": 53.7
+    },
+    {
+      "mode": "lora",
+      "device": "cuda",
+      "lora_r": 8,
+      "linear_layers_replaced": 9,
+      "total": 1099328,
+      "total_m": 1.099,
+      "trainable_params": 49984,
+      "trainable_pct": 4.547,
+      "steps": 30,
+      "step_sec_mean": 0.0215,
+      "total_sec": 0.65,
+      "loss_first": 7.0788,
+      "loss_last": 7.0556,
+      "loss_drop_pct": 0.33,
+      "loss_curve": [
+        7.0788,
+        7.0787,
+        7.0464,
+        7.0475,
+        7.0973,
+        7.0454,
+        7.0418,
+        7.0813,
+        7.1144,
+        7.0629
+      ],
+      "vram_peak_mib": 43.0
+    }
+  ],
+  "estimates": [
+    {
+      "model": "1.5B",
+      "kind": "estimate",
+      "full_ft_vram_gb": 12.0,
+      "lora_vram_gb": 4.0,
+      "lora_trainable_pct": 0.092,
+      "fits_6gb_lora": true
+    },
+    {
+      "model": "7B",
+      "kind": "estimate",
+      "full_ft_vram_gb": 56.0,
+      "lora_vram_gb": 15.0,
+      "lora_trainable_pct": 0.06,
+      "fits_6gb_lora": false
+    },
+    {
+      "model": "13B",
+      "kind": "estimate",
+      "full_ft_vram_gb": 104.0,
+      "lora_vram_gb": 27.1,
+      "lora_trainable_pct": 0.05,
+      "fits_6gb_lora": false
+    }
+  ],
+  "known_limits": [
+    "自建小模型，不是真实开源权重",
+    "真实 7B 的 transformers + peft 路径本机未验证，需下载数 GB 权重",
+    "合成数据上的 loss 无语义意义，仅用于确认训练确实在更新参数",
+    "显存峰值只含 PyTorch 分配量，不含 CUDA 上下文与碎片"
+  ],
+  "comparison": {
+    "trainable_param_ratio": 21.0,
+    "vram_saving_mib": 10.7,
+    "speedup_x": 2.4,
+    "both_loss_decreased": true
+  },
+  "telemetry_after": {
+    "gpu_util_pct": "18",
+    "mem_used_mib": "692",
+    "temp_c": "62",
+    "power_w": "9.98",
+    "clock_sm_mhz": "675",
+    "sampled_at": "2026-12-09T23:31:18",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  }
+}

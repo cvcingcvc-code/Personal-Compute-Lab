@@ -1,0 +1,211 @@
+{
+  "experiment": "11 自动求导与梯度下降",
+  "measured_at": "2026-12-09T23:08:43",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "derivative_check": [
+    {
+      "x": -2.0,
+      "f(x)": -2.0,
+      "analytic_df": -1.0,
+      "autograd_df": -1.0,
+      "match": true
+    },
+    {
+      "x": -1.0,
+      "f(x)": -2.0,
+      "analytic_df": 1.0,
+      "autograd_df": 1.0,
+      "match": true
+    },
+    {
+      "x": 0.0,
+      "f(x)": 0.0,
+      "analytic_df": 3.0,
+      "autograd_df": 3.0,
+      "match": true
+    },
+    {
+      "x": 1.0,
+      "f(x)": 4.0,
+      "analytic_df": 5.0,
+      "autograd_df": 5.0,
+      "match": true
+    },
+    {
+      "x": 2.0,
+      "f(x)": 10.0,
+      "analytic_df": 7.0,
+      "autograd_df": 7.0,
+      "match": true
+    },
+    {
+      "x": 3.0,
+      "f(x)": 18.0,
+      "analytic_df": 9.0,
+      "autograd_df": 9.0,
+      "match": true
+    }
+  ],
+  "lr_sweep": [
+    {
+      "lr": 0.001,
+      "final_x": -3.4613,
+      "final_loss": 41.915848,
+      "converged": false,
+      "diverged": false,
+      "loss_curve": [
+        49.0,
+        48.804195,
+        48.609173,
+        48.414936,
+        48.221462,
+        48.02877,
+        47.836853,
+        47.645695,
+        47.455299,
+        47.265671,
+        47.076797,
+        46.88868,
+        "…"
+      ]
+    },
+    {
+      "lr": 0.01,
+      "final_x": -0.1199,
+      "final_loss": 10.135146,
+      "converged": false,
+      "diverged": false,
+      "loss_curve": [
+        49.0,
+        47.059597,
+        45.196045,
+        43.406277,
+        41.687389,
+        40.036572,
+        38.451122,
+        36.928452,
+        35.466091,
+        34.061634,
+        32.712795,
+        31.417366,
+        "…"
+      ]
+    },
+    {
+      "lr": 0.1,
+      "final_x": 2.9991,
+      "final_loss": 1e-06,
+      "converged": true,
+      "diverged": false,
+      "loss_curve": [
+        49.0,
+        31.359999,
+        20.0704,
+        12.845055,
+        8.220836,
+        5.261334,
+        3.367254,
+        2.155043,
+        1.379227,
+        0.882706,
+        0.564932,
+        0.361556,
+        "…"
+      ]
+    },
+    {
+      "lr": 0.5,
+      "final_x": 3.0,
+      "final_loss": 0.0,
+      "converged": true,
+      "diverged": false,
+      "loss_curve": [
+        49.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        "…"
+      ]
+    },
+    {
+      "lr": 1.05,
+      "final_x": -313.8136,
+      "final_loss": 82951.117188,
+      "converged": false,
+      "diverged": false,
+      "loss_curve": [
+        49.0,
+        59.289982,
+        71.740852,
+        86.806404,
+        105.035721,
+        127.093185,
+        153.782745,
+        186.077103,
+        225.153259,
+        272.435394,
+        329.646698,
+        398.872498,
+        "…"
+      ]
+    }
+  ],
+  "chain_depth": [
+    {
+      "depth": 1,
+      "dydx": 2.0,
+      "log10_abs": 0.3
+    },
+    {
+      "depth": 5,
+      "dydx": 32.0,
+      "log10_abs": 1.51
+    },
+    {
+      "depth": 10,
+      "dydx": 1024.0,
+      "log10_abs": 3.01
+    },
+    {
+      "depth": 20,
+      "dydx": 1048576.0,
+      "log10_abs": 6.02
+    },
+    {
+      "depth": 30,
+      "dydx": 1073741824.0,
+      "log10_abs": 9.03
+    }
+  ],
+  "known_limits": [
+    "一维二次函数为教学模型，不具代表性"
+  ],
+  "chart": "lr_curves.png"
+}

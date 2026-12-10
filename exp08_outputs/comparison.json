@@ -1,0 +1,67 @@
+{
+  "experiment": "08 Ollama 本地推理 CPU 与 GPU 对照",
+  "model": "qwen2.5:0.5b (Q4_K_M, 397,821,319 B)",
+  "note": "同一台机器、同一模型、同一提示词；GPU 需强制 OLLAMA_LLM_LIBRARY=cuda_v12 才能启动",
+  "blocker_found": "默认 cuda_v13 后端在本机 llama-server 启动即崩溃（exit status 5），改用 cuda_v12 后正常",
+  "cpu": {
+    "ttft_median_sec": 0.0201,
+    "runs": [
+      {
+        "ttft_sec": 0.0911,
+        "total_sec": 0.793,
+        "chunks": 130,
+        "chars": 203,
+        "eval_count": 131,
+        "tokens_per_sec_reported": 190.83
+      },
+      {
+        "ttft_sec": 0.0201,
+        "total_sec": 0.545,
+        "chunks": 130,
+        "chars": 203,
+        "eval_count": 131,
+        "tokens_per_sec_reported": 250.62
+      },
+      {
+        "ttft_sec": 0.017,
+        "total_sec": 0.552,
+        "chunks": 130,
+        "chars": 203,
+        "eval_count": 131,
+        "tokens_per_sec_reported": 245.78
+      }
+    ]
+  },
+  "gpu": {
+    "ttft_median_sec": 0.0228,
+    "runs": [
+      {
+        "ttft_sec": 0.2314,
+        "total_sec": 0.633,
+        "chunks": 85,
+        "chars": 142,
+        "eval_count": 86,
+        "tokens_per_sec_reported": 212.54
+      },
+      {
+        "ttft_sec": 0.0228,
+        "total_sec": 0.563,
+        "chunks": 130,
+        "chars": 203,
+        "eval_count": 131,
+        "tokens_per_sec_reported": 243.68
+      },
+      {
+        "ttft_sec": 0.0217,
+        "total_sec": 0.551,
+        "chunks": 130,
+        "chars": 203,
+        "eval_count": 131,
+        "tokens_per_sec_reported": 248.34
+      }
+    ],
+    "vram_used_mib_sampled": null,
+    "library": "CUDA (cuda_v12), compute 7.5"
+  },
+  "known_limits": []
+}

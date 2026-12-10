@@ -1,0 +1,10 @@
+# v0.2 全量依赖：一次装好所有已验证的实验
+# 注意：Ollama 为独立可执行文件，不通过 pip 安装，见 docs/HARDWARE_MATRIX.md
+-r torch-cu130.txt
+-r base.txt
+-r exp02.txt
+-r exp05.txt
+-r exp06.txt
+-r exp12.txt
+-r exp15.txt
+-r exp04.txt

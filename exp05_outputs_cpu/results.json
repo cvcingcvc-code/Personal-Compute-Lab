@@ -1,0 +1,92 @@
+{
+  "experiment": "05 图片批量处理",
+  "measured_at": "2026-12-09T22:59:23",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "settings": {
+    "ops": [
+      "enhance"
+    ],
+    "device": "cpu",
+    "tile": 256,
+    "scale_out": null,
+    "format": null,
+    "quality": 88,
+    "tile_pad": 16,
+    "dtype": "float32",
+    "n_images": 1,
+    "warmup": "每个进程只加载一次模型，首张包含首次调用开销"
+  },
+  "summary": {
+    "total_ms": 4281.6,
+    "per_image_mean_ms": 4281.6,
+    "per_image_median_ms": 4281.6,
+    "images_per_minute": 14.01,
+    "input_bytes_total": 40230,
+    "output_bytes_total": 284382
+  },
+  "records": [
+    {
+      "input": "scene_b_lowres_noisy.png",
+      "input_bytes": 40230,
+      "input_size": [
+        160,
+        120
+      ],
+      "tile_used": 256,
+      "oom_retries": 0,
+      "output_size": [
+        640,
+        480
+      ],
+      "output": "scene_b_lowres_noisy_enhance.png",
+      "output_bytes": 284382,
+      "ops": [
+        "enhance"
+      ],
+      "stages_ms": {
+        "read_decode": 14.14,
+        "preprocess": 1.4,
+        "host_to_device": 0.04,
+        "compute": 4163.66,
+        "device_to_host": 2.81,
+        "postprocess": 14.9,
+        "write": 84.66
+      },
+      "total_ms": 4281.62,
+      "size_change_pct": 606.9
+    }
+  ],
+  "telemetry_after": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "0",
+    "temp_c": "62",
+    "power_w": "3.23",
+    "clock_sm_mhz": "300",
+    "sampled_at": "2026-12-09T22:59:25",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "known_limits": [
+    "首张图片包含模型首次调用的库初始化开销，均值会略高",
+    "阶段耗时按顺序相加，不含 Python 解释器与操作系统调度抖动",
+    "显存峰值为单张处理期间的分配峰值，不含模型常驻权重之外的开销"
+  ]
+}

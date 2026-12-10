@@ -1,0 +1,8 @@
+# 实验 15 文生图：diffusers 栈
+# 权重 segmind/tiny-sd 约 1 GB，首次运行从 HuggingFace 下载
+-r torch-cu130.txt
+-r base.txt
+diffusers==0.43.0
+transformers==5.27.0
+accelerate==1.16.0
+safetensors==0.8.0

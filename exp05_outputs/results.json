@@ -1,0 +1,248 @@
+{
+  "experiment": "05 图片批量处理",
+  "measured_at": "2026-12-09T22:59:05",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "settings": {
+    "ops": [
+      "enhance"
+    ],
+    "device": "cuda",
+    "tile": 256,
+    "scale_out": null,
+    "format": null,
+    "quality": 88,
+    "tile_pad": 16,
+    "dtype": "float32",
+    "n_images": 6,
+    "warmup": "每个进程只加载一次模型，首张包含首次调用开销"
+  },
+  "summary": {
+    "total_ms": 5884.7,
+    "per_image_mean_ms": 980.8,
+    "per_image_median_ms": 1069.6,
+    "images_per_minute": 61.18,
+    "input_bytes_total": 320496,
+    "output_bytes_total": 4840431
+  },
+  "records": [
+    {
+      "input": "noise_flat.png",
+      "input_bytes": 120945,
+      "input_size": [
+        260,
+        200
+      ],
+      "tile_used": 256,
+      "oom_retries": 0,
+      "output_size": [
+        1040,
+        800
+      ],
+      "output": "noise_flat_enhance.png",
+      "output_bytes": 755186,
+      "ops": [
+        "enhance"
+      ],
+      "stages_ms": {
+        "read_decode": 13.15,
+        "preprocess": 11.01,
+        "host_to_device": 0.72,
+        "compute": 927.04,
+        "device_to_host": 26.64,
+        "postprocess": 22.63,
+        "write": 143.44
+      },
+      "total_ms": 1144.64,
+      "size_change_pct": 524.4,
+      "vram_peak_mib": 545.8
+    },
+    {
+      "input": "real_case_degraded.png",
+      "input_bytes": 133331,
+      "input_size": [
+        256,
+        256
+      ],
+      "tile_used": 256,
+      "oom_retries": 0,
+      "output_size": [
+        1024,
+        1024
+      ],
+      "output": "real_case_degraded_enhance.png",
+      "output_bytes": 1179649,
+      "ops": [
+        "enhance"
+      ],
+      "stages_ms": {
+        "read_decode": 1.99,
+        "preprocess": 0.9,
+        "host_to_device": 0.39,
+        "compute": 617.54,
+        "device_to_host": 4.54,
+        "postprocess": 21.34,
+        "write": 158.81
+      },
+      "total_ms": 805.52,
+      "size_change_pct": 784.8,
+      "vram_peak_mib": 656.96
+    },
+    {
+      "input": "scene_a.png",
+      "input_bytes": 3585,
+      "input_size": [
+        360,
+        270
+      ],
+      "tile_used": 256,
+      "oom_retries": 0,
+      "output_size": [
+        1440,
+        1080
+      ],
+      "output": "scene_a_enhance.png",
+      "output_bytes": 1045583,
+      "ops": [
+        "enhance"
+      ],
+      "stages_ms": {
+        "read_decode": 1.49,
+        "preprocess": 2.13,
+        "host_to_device": 0.76,
+        "compute": 1144.79,
+        "device_to_host": 5.65,
+        "postprocess": 34.3,
+        "write": 200.56
+      },
+      "total_ms": 1389.68,
+      "size_change_pct": 29065.5,
+      "vram_peak_mib": 746.52
+    },
+    {
+      "input": "scene_b.png",
+      "input_bytes": 3217,
+      "input_size": [
+        320,
+        240
+      ],
+      "tile_used": 256,
+      "oom_retries": 0,
+      "output_size": [
+        1280,
+        960
+      ],
+      "output": "scene_b_enhance.png",
+      "output_bytes": 888810,
+      "ops": [
+        "enhance"
+      ],
+      "stages_ms": {
+        "read_decode": 0.85,
+        "preprocess": 0.96,
+        "host_to_device": 0.54,
+        "compute": 806.96,
+        "device_to_host": 3.91,
+        "postprocess": 18.74,
+        "write": 162.63
+      },
+      "total_ms": 994.59,
+      "size_change_pct": 27528.5,
+      "vram_peak_mib": 670.84
+    },
+    {
+      "input": "scene_b_lowres_noisy.png",
+      "input_bytes": 40230,
+      "input_size": [
+        160,
+        120
+      ],
+      "tile_used": 256,
+      "oom_retries": 0,
+      "output_size": [
+        640,
+        480
+      ],
+      "output": "scene_b_lowres_noisy_enhance.png",
+      "output_bytes": 284326,
+      "ops": [
+        "enhance"
+      ],
+      "stages_ms": {
+        "read_decode": 0.95,
+        "preprocess": 0.37,
+        "host_to_device": 0.28,
+        "compute": 184.97,
+        "device_to_host": 1.18,
+        "postprocess": 6.73,
+        "write": 56.53
+      },
+      "total_ms": 251.03,
+      "size_change_pct": 606.8,
+      "vram_peak_mib": 237.87
+    },
+    {
+      "input": "text_card.png",
+      "input_bytes": 19188,
+      "input_size": [
+        360,
+        270
+      ],
+      "tile_used": 256,
+      "oom_retries": 0,
+      "output_size": [
+        1440,
+        1080
+      ],
+      "output": "text_card_enhance.png",
+      "output_bytes": 686877,
+      "ops": [
+        "enhance"
+      ],
+      "stages_ms": {
+        "read_decode": 0.73,
+        "preprocess": 1.08,
+        "host_to_device": 0.5,
+        "compute": 1150.31,
+        "device_to_host": 5.72,
+        "postprocess": 36.29,
+        "write": 104.55
+      },
+      "total_ms": 1299.19,
+      "size_change_pct": 3479.7,
+      "vram_peak_mib": 746.52
+    }
+  ],
+  "telemetry_after": {
+    "gpu_util_pct": "100",
+    "mem_used_mib": "1969",
+    "temp_c": "64",
+    "power_w": "31.15",
+    "clock_sm_mhz": "1815",
+    "sampled_at": "2026-12-09T22:59:06",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "known_limits": [
+    "首张图片包含模型首次调用的库初始化开销，均值会略高",
+    "阶段耗时按顺序相加，不含 Python 解释器与操作系统调度抖动",
+    "显存峰值为单张处理期间的分配峰值，不含模型常驻权重之外的开销"
+  ]
+}

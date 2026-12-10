@@ -1,0 +1,98 @@
+{
+  "experiment": "06 AI 背景去除",
+  "measured_at": "2026-12-10T21:47:38",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "model": {
+    "name": "u2net",
+    "source_url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx",
+    "expected_size_mb": 176,
+    "code_license": "U-2-Net Apache-2.0 / rembg MIT / pymatting MIT",
+    "session_load_sec": 1.319
+  },
+  "backend": {
+    "onnxruntime": "1.32.0",
+    "providers_available": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "gpu_path": "未验证",
+    "gpu_blocker": "当前安装的是 CPU 版 onnxruntime，provider 列表中没有 CUDAExecutionProvider；GPU 推理需安装 onnxruntime-gpu 并匹配 CUDA/cuDNN 版本"
+  },
+  "records": [
+    {
+      "input": "synthetic_card.png",
+      "size": [
+        400,
+        300
+      ],
+      "read_sec": 0.0227,
+      "ai": {
+        "status": "ok",
+        "mode": "ai_u2net",
+        "seconds": 0.9833,
+        "output": "synthetic_card_cutout_ai_rgba.png",
+        "output_bytes": 4832,
+        "alpha": {
+          "foreground_pct": 37.11,
+          "background_pct": 61.17,
+          "soft_edge_pct": 1.71,
+          "mean_alpha_of_soft": 146.63
+        }
+      }
+    },
+    {
+      "input": "synthetic_product.png",
+      "size": [
+        480,
+        360
+      ],
+      "read_sec": 0.0058,
+      "ai": {
+        "status": "ok",
+        "mode": "ai_u2net",
+        "seconds": 1.4865,
+        "output": "synthetic_product_cutout_ai_rgba.png",
+        "output_bytes": 15693,
+        "alpha": {
+          "foreground_pct": 18.28,
+          "background_pct": 80.74,
+          "soft_edge_pct": 0.98,
+          "mean_alpha_of_soft": 128.01
+        }
+      }
+    }
+  ],
+  "known_limits": [
+    "GrabCut 使用固定中心矩形作为前景提示，属于交互式算法，结果不保证正确",
+    "U-2-Net 对合成图形是分布外输入，分割质量不代表真实人像/商品效果",
+    "alpha 覆盖率只能说明尺寸，不能说明分割是否正确，必须看预览图"
+  ],
+  "telemetry_after": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "0",
+    "temp_c": "67",
+    "power_w": "3.75",
+    "clock_sm_mhz": "300",
+    "sampled_at": "2026-12-10T21:47:50",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  }
+}

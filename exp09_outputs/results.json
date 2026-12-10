@@ -1,0 +1,179 @@
+{
+  "experiment": "09 张量规模与显存",
+  "measured_at": "2026-12-09T23:08:18",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "device": "cuda",
+  "tensors": [
+    {
+      "elements": 1000000,
+      "dtype": "float32",
+      "expected_mib": 3.8,
+      "measured_mib": 3.8,
+      "peak_mib": 3.8,
+      "matched": true
+    },
+    {
+      "elements": 1000000,
+      "dtype": "float16",
+      "expected_mib": 1.9,
+      "measured_mib": 1.9,
+      "peak_mib": 1.9,
+      "matched": true
+    },
+    {
+      "elements": 1000000,
+      "dtype": "bfloat16",
+      "expected_mib": 1.9,
+      "measured_mib": 1.9,
+      "peak_mib": 1.9,
+      "matched": true
+    },
+    {
+      "elements": 1000000,
+      "dtype": "int8",
+      "expected_mib": 1.0,
+      "measured_mib": 1.0,
+      "peak_mib": 1.0,
+      "matched": true
+    },
+    {
+      "elements": 10000000,
+      "dtype": "float32",
+      "expected_mib": 38.1,
+      "measured_mib": 38.1,
+      "peak_mib": 38.1,
+      "matched": true
+    },
+    {
+      "elements": 10000000,
+      "dtype": "float16",
+      "expected_mib": 19.1,
+      "measured_mib": 20.0,
+      "peak_mib": 20.0,
+      "matched": true
+    },
+    {
+      "elements": 10000000,
+      "dtype": "bfloat16",
+      "expected_mib": 19.1,
+      "measured_mib": 20.0,
+      "peak_mib": 20.0,
+      "matched": true
+    },
+    {
+      "elements": 10000000,
+      "dtype": "int8",
+      "expected_mib": 9.5,
+      "measured_mib": 9.5,
+      "peak_mib": 9.5,
+      "matched": true
+    },
+    {
+      "elements": 50000000,
+      "dtype": "float32",
+      "expected_mib": 190.7,
+      "measured_mib": 190.7,
+      "peak_mib": 190.7,
+      "matched": true
+    },
+    {
+      "elements": 50000000,
+      "dtype": "float16",
+      "expected_mib": 95.4,
+      "measured_mib": 96.0,
+      "peak_mib": 96.0,
+      "matched": true
+    },
+    {
+      "elements": 50000000,
+      "dtype": "bfloat16",
+      "expected_mib": 95.4,
+      "measured_mib": 96.0,
+      "peak_mib": 96.0,
+      "matched": true
+    },
+    {
+      "elements": 50000000,
+      "dtype": "int8",
+      "expected_mib": 47.7,
+      "measured_mib": 48.0,
+      "peak_mib": 48.0,
+      "matched": true
+    },
+    {
+      "elements": 100000000,
+      "dtype": "float32",
+      "expected_mib": 381.5,
+      "measured_mib": 382.0,
+      "peak_mib": 382.0,
+      "matched": true
+    },
+    {
+      "elements": 100000000,
+      "dtype": "float16",
+      "expected_mib": 190.7,
+      "measured_mib": 190.7,
+      "peak_mib": 190.7,
+      "matched": true
+    },
+    {
+      "elements": 100000000,
+      "dtype": "bfloat16",
+      "expected_mib": 190.7,
+      "measured_mib": 190.7,
+      "peak_mib": 190.7,
+      "matched": true
+    },
+    {
+      "elements": 100000000,
+      "dtype": "int8",
+      "expected_mib": 95.4,
+      "measured_mib": 96.0,
+      "peak_mib": 96.0,
+      "matched": true
+    }
+  ],
+  "training": {
+    "n_params": 33603594,
+    "param_mib_fp32": 128.2,
+    "inference_mib": 136.4,
+    "inference_peak_mib": 136.7,
+    "after_backward_mib": 272.8,
+    "after_adam_step_mib": 529.1,
+    "training_peak_mib": 657.3,
+    "multiplier_vs_params": 4.13
+  },
+  "known_limits": [
+    "empty_cache 后仍可能有碎片，实测值可能略大于理论值",
+    "CPU 条件下无显存概念，measured 记为 N/A"
+  ],
+  "telemetry_after": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "761",
+    "temp_c": "63",
+    "power_w": "23.18",
+    "clock_sm_mhz": "1140",
+    "sampled_at": "2026-12-09T23:08:23",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "chart": "tensor_vram.png"
+}

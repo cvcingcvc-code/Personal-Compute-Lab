@@ -1,0 +1,172 @@
+{
+  "experiment": "03_video_encode",
+  "environment": {
+    "measured_at": "2026-12-09T21:28:20",
+    "python_version": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "source_video": {
+      "file": "source_720p30_8s.mp4",
+      "bytes": 11359198,
+      "resolution": "1280x720",
+      "fps": 30,
+      "duration_sec": 8,
+      "generator": "ffmpeg lavfi testsrc2（程序生成，非私人素材）"
+    },
+    "gpu": {
+      "temperature_C": "71",
+      "utilization_percent": "0 %",
+      "power_W": "24.17 W",
+      "memory_used": "0 MiB"
+    }
+  },
+  "encoder_detection": {
+    "available": true,
+    "ffmpeg_path": "ffmpeg.EXE",
+    "ffmpeg_version": "ffmpeg version 8.1.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "libx264": true,
+    "h264_nvenc": true,
+    "hevc_nvenc": true
+  },
+  "settings": {
+    "warmup": 1,
+    "repeats": 3,
+    "cpu_threads": 6,
+    "target_bitrate": "2 Mbps",
+    "fairness_note": "CRF 与 CQ 刻度不可直接比较，因此统一使用固定码率 2 Mbps"
+  },
+  "conditions": [
+    {
+      "name": "cpu_x264_720p",
+      "encoder": "libx264",
+      "target_bitrate": "2 Mbps",
+      "resolution": "1280x720",
+      "pixel_format": "yuv420p",
+      "threads_arg": 6,
+      "status": "ok",
+      "error": null,
+      "warmup": 1,
+      "repeats": 3,
+      "times_sec": [
+        2.6319,
+        2.5082,
+        2.8551
+      ],
+      "mean_sec": 2.6651,
+      "std_sec": 0.1436,
+      "output_bytes": 1998495,
+      "output_mib": 1.91,
+      "quality_vs_source": {
+        "psnr_db": 41.2912,
+        "ssim": 0.9912
+      },
+      "telemetry_peak": {
+        "temperature_C": "72",
+        "utilization_percent": "0 %",
+        "power_W": "8.42 W",
+        "memory_used": "0 MiB"
+      },
+      "timing_scope": "包含 ffmpeg 进程启动、编码和文件写入；不含测量画质的时间"
+    },
+    {
+      "name": "gpu_nvenc_720p",
+      "encoder": "h264_nvenc",
+      "target_bitrate": "2 Mbps",
+      "resolution": "1280x720",
+      "pixel_format": "yuv420p",
+      "threads_arg": "N/A (NVENC 无线程参数)",
+      "status": "ok",
+      "error": null,
+      "warmup": 1,
+      "repeats": 3,
+      "times_sec": [
+        0.84,
+        0.992,
+        0.8436
+      ],
+      "mean_sec": 0.8919,
+      "std_sec": 0.0708,
+      "output_bytes": 2348505,
+      "output_mib": 2.24,
+      "quality_vs_source": {
+        "psnr_db": 40.9851,
+        "ssim": 0.9903
+      },
+      "telemetry_peak": {
+        "temperature_C": "74",
+        "utilization_percent": "3 %",
+        "power_W": "36.99 W",
+        "memory_used": "9 MiB"
+      },
+      "timing_scope": "包含 ffmpeg 进程启动、编码和文件写入；不含测量画质的时间"
+    },
+    {
+      "name": "cpu_x264_360p",
+      "encoder": "libx264",
+      "target_bitrate": "2 Mbps",
+      "resolution": "scaled to 360p",
+      "pixel_format": "yuv420p",
+      "threads_arg": 6,
+      "status": "ok",
+      "error": null,
+      "warmup": 1,
+      "repeats": 3,
+      "times_sec": [
+        1.2804,
+        1.7456,
+        1.9717
+      ],
+      "mean_sec": 1.6659,
+      "std_sec": 0.2878,
+      "output_bytes": 1931638,
+      "output_mib": 1.84,
+      "quality_vs_source": {
+        "psnr_db": 54.0236,
+        "ssim": 0.9993
+      },
+      "telemetry_peak": {
+        "temperature_C": "72",
+        "utilization_percent": "0 %",
+        "power_W": "7.22 W",
+        "memory_used": "0 MiB"
+      },
+      "timing_scope": "包含 ffmpeg 进程启动、编码和文件写入；不含测量画质的时间"
+    },
+    {
+      "name": "gpu_nvenc_360p",
+      "encoder": "h264_nvenc",
+      "target_bitrate": "2 Mbps",
+      "resolution": "scaled to 360p",
+      "pixel_format": "yuv420p",
+      "threads_arg": "N/A (NVENC 无线程参数)",
+      "status": "ok",
+      "error": null,
+      "warmup": 1,
+      "repeats": 3,
+      "times_sec": [
+        1.345,
+        1.3935,
+        1.2611
+      ],
+      "mean_sec": 1.3332,
+      "std_sec": 0.0547,
+      "output_bytes": 2131907,
+      "output_mib": 2.03,
+      "quality_vs_source": {
+        "psnr_db": 55.0206,
+        "ssim": 0.9993
+      },
+      "telemetry_peak": {
+        "temperature_C": "72",
+        "utilization_percent": "5 %",
+        "power_W": "25.09 W",
+        "memory_used": "92 MiB"
+      },
+      "timing_scope": "包含 ffmpeg 进程启动、编码和文件写入；不含测量画质的时间"
+    }
+  ],
+  "known_limitations": [
+    "NVENC 与 x264 的画质/体积受各自实现影响，固定码率只保证条件一致，不保证画质完全相同",
+    "测试源为合成图案，不能代表真实影视内容的压缩特性",
+    "功耗/温度为 nvidia-smi 采样值，采样间隔 0.25s，非专业功耗计"
+  ]
+}

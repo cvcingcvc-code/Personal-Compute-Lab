@@ -1,0 +1,220 @@
+{
+  "experiment": "14 算力成本分析",
+  "measured_at": "2026-12-09T23:13:07",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "inputs": {
+    "kind": "assumed",
+    "price_per_kwh": 0.6,
+    "gpu_price_yuan": 2000,
+    "gpu_life_hours": 6000,
+    "system_price_yuan": 7000,
+    "system_life_hours": 12000,
+    "gpu_power_w": 32,
+    "cpu_power_w": 45,
+    "labor_yuan_per_hour": 50,
+    "manual_minutes_per_batch": 5,
+    "batch_size": 20,
+    "service_price_yuan": 1.0
+  },
+  "measured_tasks": [
+    {
+      "name": "单张图片超分(360×270→4×)",
+      "device": "GPU",
+      "seconds": 1.07,
+      "source": "exp05_outputs/results.json"
+    },
+    {
+      "name": "单张图片批量流水线(去噪+缩放)",
+      "device": "CPU",
+      "seconds": 0.402,
+      "source": "exp05_outputs_webp/results.json"
+    },
+    {
+      "name": "抠图(ai)-synthetic_card.png",
+      "device": "CPU",
+      "seconds": 0.58,
+      "source": "exp06_outputs/results.json"
+    },
+    {
+      "name": "抠图(ai)-synthetic_product.png",
+      "device": "CPU",
+      "seconds": 0.6043,
+      "source": "exp06_outputs/results.json"
+    },
+    {
+      "name": "语音转录 base/24s",
+      "device": "GPU",
+      "seconds": 1.857,
+      "source": "review/review03_whisper.json"
+    },
+    {
+      "name": "语音转录 base/24s",
+      "device": "CPU",
+      "seconds": 2.911,
+      "source": "review/review03_whisper.json"
+    },
+    {
+      "name": "视频超分 720p 单帧(分块192)",
+      "device": "GPU",
+      "seconds": 11.442,
+      "source": "exp07_outputs/results.json"
+    },
+    {
+      "name": "视频编码720p-cpu_x264_720p",
+      "device": "CPU",
+      "seconds": 2.665,
+      "source": "exp03_results.json"
+    },
+    {
+      "name": "视频编码720p-gpu_nvenc_720p",
+      "device": "GPU",
+      "seconds": 0.892,
+      "source": "exp03_results.json"
+    }
+  ],
+  "costs": [
+    {
+      "task": "单张图片超分(360×270→4×)",
+      "device": "GPU",
+      "seconds": 1.07,
+      "electricity_yuan": 6e-06,
+      "depreciation_yuan": 0.000272,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.208611,
+      "cost_per_1000_yuan": 208.611,
+      "source": "exp05_outputs/results.json"
+    },
+    {
+      "task": "单张图片批量流水线(去噪+缩放)",
+      "device": "CPU",
+      "seconds": 0.402,
+      "electricity_yuan": 3e-06,
+      "depreciation_yuan": 6.5e-05,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.208401,
+      "cost_per_1000_yuan": 208.401,
+      "source": "exp05_outputs_webp/results.json"
+    },
+    {
+      "task": "抠图(ai)-synthetic_card.png",
+      "device": "CPU",
+      "seconds": 0.58,
+      "electricity_yuan": 4e-06,
+      "depreciation_yuan": 9.4e-05,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.208432,
+      "cost_per_1000_yuan": 208.432,
+      "source": "exp06_outputs/results.json"
+    },
+    {
+      "task": "抠图(ai)-synthetic_product.png",
+      "device": "CPU",
+      "seconds": 0.6043,
+      "electricity_yuan": 5e-06,
+      "depreciation_yuan": 9.8e-05,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.208436,
+      "cost_per_1000_yuan": 208.436,
+      "source": "exp06_outputs/results.json"
+    },
+    {
+      "task": "语音转录 base/24s",
+      "device": "GPU",
+      "seconds": 1.857,
+      "electricity_yuan": 1e-05,
+      "depreciation_yuan": 0.000473,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.208816,
+      "cost_per_1000_yuan": 208.816,
+      "source": "review/review03_whisper.json"
+    },
+    {
+      "task": "语音转录 base/24s",
+      "device": "CPU",
+      "seconds": 2.911,
+      "electricity_yuan": 2.2e-05,
+      "depreciation_yuan": 0.000472,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.208827,
+      "cost_per_1000_yuan": 208.827,
+      "source": "review/review03_whisper.json"
+    },
+    {
+      "task": "视频超分 720p 单帧(分块192)",
+      "device": "GPU",
+      "seconds": 11.442,
+      "electricity_yuan": 6.1e-05,
+      "depreciation_yuan": 0.002913,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.211308,
+      "cost_per_1000_yuan": 211.308,
+      "source": "exp07_outputs/results.json"
+    },
+    {
+      "task": "视频编码720p-cpu_x264_720p",
+      "device": "CPU",
+      "seconds": 2.665,
+      "electricity_yuan": 2e-05,
+      "depreciation_yuan": 0.000432,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.208785,
+      "cost_per_1000_yuan": 208.785,
+      "source": "exp03_results.json"
+    },
+    {
+      "task": "视频编码720p-gpu_nvenc_720p",
+      "device": "GPU",
+      "seconds": 0.892,
+      "electricity_yuan": 5e-06,
+      "depreciation_yuan": 0.000227,
+      "labor_yuan": 0.208333,
+      "total_yuan": 0.208565,
+      "cost_per_1000_yuan": 208.565,
+      "source": "exp03_results.json"
+    }
+  ],
+  "missing_sources": [],
+  "scenarios": {
+    "1000张图片_GPU": {
+      "quantity": 1000,
+      "revenue_yuan": 1000.0,
+      "cost_yuan": 208.61,
+      "gross_margin_yuan": 791.39,
+      "gross_margin_pct": 79.14,
+      "hours_needed": 0.3,
+      "kind": "收入与利润为模拟值，成本含实测耗时"
+    }
+  },
+  "notes": [
+    "电力与折旧按设备占用小时数线性分摊，未考虑待机与空闲损耗",
+    "人工按每批固定分钟数折算到单件，batch 越大单件人工越低",
+    "收入为模拟：单价 × 数量，不构成盈利承诺",
+    "GPU 功耗默认 32 W 取自本机 nvidia-smi 实测读数，非连续峰值"
+  ],
+  "speed_vs_cost": {
+    "gpu_seconds": 1.07,
+    "cpu_seconds": 0.402,
+    "gpu_cost": 0.208611,
+    "cpu_cost": 0.208401,
+    "note": "GPU 更快但折旧成本更高；批量越大，折旧被摊薄越多"
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "review": "R4 MNIST 数据管道对照",
+  "measured_at": "2026-12-10T21:24:15",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "settings": {
+    "batch_size": 128,
+    "lr": 0.001,
+    "workers": [
+      0,
+      2,
+      4
+    ],
+    "reps": 3,
+    "epochs_per_rep": 1,
+    "dataset": "MNIST 训练集 60000 张"
+  },
+  "raw_samples": {
+    "cuda": {
+      "pure_compute": [
+        3.399604999998701,
+        1.8755811000009999,
+        1.672587500012014
+      ],
+      "fetch_nw0": [
+        17.075838899996597,
+        18.958641599994735,
+        15.201394899995648
+      ],
+      "full_nw0": [
+        27.21454279999307,
+        30.881101100007072,
+        26.0041835999873
+      ],
+      "fetch_nw2": [
+        18.561400299993693,
+        14.856758199995966,
+        16.425363499991363
+      ],
+      "full_nw2": [
+        15.176730999999563,
+        15.137764800005243,
+        20.082319000008283
+      ],
+      "fetch_nw4": [
+        16.28083050000714,
+        13.826524399992195,
+        14.767515500003356
+      ],
+      "full_nw4": [
+        14.404132700001355,
+        13.786241699999664,
+        14.170963399999891
+      ]
+    },
+    "cpu": {
+      "pure_compute": [
+        11.966929100002744,
+        11.18836200000078,
+        10.719126700001652
+      ],
+      "fetch_nw0": [
+        10.924271900003077,
+        14.781422800006112,
+        11.518197000012151
+      ],
+      "full_nw0": [
+        45.19075919999159,
+        34.930960600002436,
+        33.285569500003476
+      ],
+      "fetch_nw2": [
+        20.18038510000042,
+        17.570874699988053,
+        26.112061799998628
+      ],
+      "full_nw2": [
+        24.427445699999225,
+        40.22742139999173,
+        55.62445669999579
+      ],
+      "fetch_nw4": [
+        23.985987699998077,
+        25.15999530001136,
+        23.92457760000252
+      ],
+      "full_nw4": [
+        45.37300839999807,
+        33.04914600000484,
+        45.37084550000145
+      ]
+    }
+  },
+  "medians": {
+    "cuda": {
+      "pure_compute": {
+        "median": 1.88,
+        "min": 1.67,
+        "max": 3.4,
+        "spread_pct": 92.1,
+        "samples": [
+          3.4,
+          1.88,
+          1.67
+        ],
+        "n": 3
+      },
+      "fetch_nw0": {
+        "median": 17.08,
+        "min": 15.2,
+        "max": 18.96,
+        "spread_pct": 22.0,
+        "samples": [
+          17.08,
+          18.96,
+          15.2
+        ],
+        "n": 3
+      },
+      "full_nw0": {
+        "median": 27.21,
+        "min": 26.0,
+        "max": 30.88,
+        "spread_pct": 17.9,
+        "samples": [
+          27.21,
+          30.88,
+          26.0
+        ],
+        "n": 3,
+        "train_acc_median": 0.9056
+      },
+      "fetch_nw2": {
+        "median": 16.43,
+        "min": 14.86,
+        "max": 18.56,
+        "spread_pct": 22.6,
+        "samples": [
+          18.56,
+          14.86,
+          16.43
+        ],
+        "n": 3
+      },
+      "full_nw2": {
+        "median": 15.18,
+        "min": 15.14,
+        "max": 20.08,
+        "spread_pct": 32.6,
+        "samples": [
+          15.18,
+          15.14,
+          20.08
+        ],
+        "n": 3,
+        "train_acc_median": 0.9122
+      },
+      "fetch_nw4": {
+        "median": 14.77,
+        "min": 13.83,
+        "max": 16.28,
+        "spread_pct": 16.6,
+        "samples": [
+          16.28,
+          13.83,
+          14.77
+        ],
+        "n": 3
+      },
+      "full_nw4": {
+        "median": 14.17,
+        "min": 13.79,
+        "max": 14.4,
+        "spread_pct": 4.4,
+        "samples": [
+          14.4,
+          13.79,
+          14.17
+        ],
+        "n": 3,
+        "train_acc_median": 0.9095
+      }
+    },
+    "cpu": {
+      "pure_compute": {
+        "median": 11.19,
+        "min": 10.72,
+        "max": 11.97,
+        "spread_pct": 11.2,
+        "samples": [
+          11.97,
+          11.19,
+          10.72
+        ],
+        "n": 3
+      },
+      "fetch_nw0": {
+        "median": 11.52,
+        "min": 10.92,
+        "max": 14.78,
+        "spread_pct": 33.5,
+        "samples": [
+          10.92,
+          14.78,
+          11.52
+        ],
+        "n": 3
+      },
+      "full_nw0": {
+        "median": 34.93,
+        "min": 33.29,
+        "max": 45.19,
+        "spread_pct": 34.1,
+        "samples": [
+          45.19,
+          34.93,
+          33.29
+        ],
+        "n": 3,
+        "train_acc_median": 0.91
+      },
+      "fetch_nw2": {
+        "median": 20.18,
+        "min": 17.57,
+        "max": 26.11,
+        "spread_pct": 42.3,
+        "samples": [
+          20.18,
+          17.57,
+          26.11
+        ],
+        "n": 3
+      },
+      "full_nw2": {
+        "median": 40.23,
+        "min": 24.43,
+        "max": 55.62,
+        "spread_pct": 77.6,
+        "samples": [
+          24.43,
+          40.23,
+          55.62
+        ],
+        "n": 3,
+        "train_acc_median": 0.9059
+      },
+      "fetch_nw4": {
+        "median": 23.99,
+        "min": 23.92,
+        "max": 25.16,
+        "spread_pct": 5.2,
+        "samples": [
+          23.99,
+          25.16,
+          23.92
+        ],
+        "n": 3
+      },
+      "full_nw4": {
+        "median": 45.37,
+        "min": 33.05,
+        "max": 45.37,
+        "spread_pct": 27.2,
+        "samples": [
+          45.37,
+          33.05,
+          45.37
+        ],
+        "n": 3,
+        "train_acc_median": 0.9014
+      }
+    }
+  },
+  "known_limits": [
+    "每个配置只测同一进程内的若干次，未跨机器、未清空文件缓存",
+    "fetch_only 与 pure_compute 之和只是近似分解，两者并非严格串行相加",
+    "Windows 上 num_workers>0 采用 spawn 启动子进程，首轮含进程启动开销",
+    "只训练 1 个 epoch，loss/acc 仅用于确认流程真的在跑，不代表收敛水平",
+    "第一次运行（reps=1）时结论方向与本文件相反，说明该测量噪声大，故改为多次取中位数"
+  ],
+  "findings": [
+    {
+      "device": "cuda",
+      "pure_compute_median_sec": 1.88,
+      "full_nw0_median_sec": 27.21,
+      "best_config": "full_nw4",
+      "best_full_median_sec": 14.17,
+      "data_pipeline_share_pct": 93.1,
+      "workers_speedup_vs_nw0": 1.92,
+      "per_config_spread_pct": {
+        "full_nw0": 17.9,
+        "full_nw2": 32.6,
+        "full_nw4": 4.4
+      }
+    },
+    {
+      "device": "cpu",
+      "pure_compute_median_sec": 11.19,
+      "full_nw0_median_sec": 34.93,
+      "best_config": "full_nw0",
+      "best_full_median_sec": 34.93,
+      "data_pipeline_share_pct": 68.0,
+      "workers_speedup_vs_nw0": 1.0,
+      "per_config_spread_pct": {
+        "full_nw0": 34.1,
+        "full_nw2": 77.6,
+        "full_nw4": 27.2
+      }
+    }
+  ],
+  "gpu_vs_cpu_pure": 5.95,
+  "gpu_vs_cpu_full_nw0": 1.28,
+  "conclusion": "中位数口径：纯计算 GPU 比 CPU 快 5.95×（1.88s vs 11.19s），但默认取数配置（nw=0）下真实训练只快 1.28×。原因是 GPU 侧一轮 epoch 有 93.1% 的时间根本没在算，在等数据；CPU 侧是 68.0%。GPU 侧 最佳是 nw=4，比 nw=0 快 1.92×（极差仅 4.4%，可信）；CPU 侧 加到 2/4 都没有稳定收益（这台机器上 IPC 拷贝的代价抵消了解码收益）。两边都开到各自最佳配置后，GPU 也只快 2.47×。所以 MNIST 上 GPU 收益低的根因是数据管道，不是显卡算不动；要用好这块卡，先解决取数，再谈算力。",
+  "chart": "review04_mnist_dataloader.png",
+  "gpu_vs_cpu_best": 2.47,
+  "recomputed_at": "2026-12-10T21:40:54"
+}

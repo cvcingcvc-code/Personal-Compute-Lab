@@ -1,0 +1,2 @@
+﻿input,input_bytes,input_size,output,output_bytes,output_size,total_ms,size_change_pct,vram_peak_mib,tile_used,denoise_method
+scene_b_lowres_noisy.png,40230,"[160, 120]",scene_b_lowres_noisy_enhance.png,284382,"[640, 480]",4281.62,606.9,,256,

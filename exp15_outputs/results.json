@@ -1,0 +1,95 @@
+{
+  "experiment": "15 Stable Diffusion 小模型文生图",
+  "measured_at": "2026-12-09T23:17:11",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "candidates": [
+    {
+      "repo": "segmind/tiny-sd",
+      "params_b": 0.5,
+      "gate": "unknown",
+      "note": "SD1.5 蒸馏版，UNet 只有 4 个 block，适合 6 GB 显存",
+      "reachable": true,
+      "status": 200,
+      "final_url": "https://huggingface.co/api/resolve-cache/models/segmind/tiny-sd/cad0bd7495fa6c4bcca01b19a723dc91627fe84f/model_index.jso"
+    },
+    {
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "params_b": 0.98,
+      "gate": "likely_gated",
+      "note": "原版 SD1.5，仓库通常要求在网页上同意许可后才能下载",
+      "reachable": true,
+      "status": 200,
+      "final_url": "https://huggingface.co/api/resolve-cache/models/stable-diffusion-v1-5/stable-diffusion-v1-5/451f4fe16113bff5a5d2269ed5ad"
+    }
+  ],
+  "vram_estimate": {
+    "rows": [
+      {
+        "repo": "segmind/tiny-sd",
+        "unet_fp16_gb": 1.0,
+        "plus_vae_textenc_gb": 1.8,
+        "plus_activation_headroom_gb": 3.3,
+        "fits_6gb": true
+      },
+      {
+        "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+        "unet_fp16_gb": 1.96,
+        "plus_vae_textenc_gb": 2.76,
+        "plus_activation_headroom_gb": 4.26,
+        "fits_6gb": true
+      }
+    ],
+    "note": "估算值，非实测；实际占用随分辨率与 batch 变化"
+  },
+  "comfyui": {
+    "installed": false,
+    "integration": "可行但未集成",
+    "reason": "ComfyUI 需独立环境与自定义节点；本项目已提供 REST + 实验注册表，可按同一接口对接其队列 API"
+  },
+  "known_limits": [
+    "显存与耗时只对实际跑通的模型有效，其余为估算",
+    "生成质量为主观判断，不做客观评分",
+    "若模型仓库需授权，脚本不绕过，直接记录阻塞"
+  ],
+  "diffusers_version": "0.43.0",
+  "run": {
+    "repo": "segmind/tiny-sd",
+    "load_sec": 105.7,
+    "gen_sec_median": 8.14,
+    "steps": 8,
+    "size": 384,
+    "vram_peak_mib": 1385.8,
+    "output": "sd_tiny-sd_384.png",
+    "prompt": "a red apple on a wooden table, soft light, photo",
+    "sec_per_step": 1.018
+  },
+  "status": "ok",
+  "telemetry_after": {
+    "gpu_util_pct": "100",
+    "mem_used_mib": "1789",
+    "temp_c": "68",
+    "power_w": "32.08",
+    "clock_sm_mhz": "1815",
+    "sampled_at": "2026-12-09T23:20:18",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  }
+}

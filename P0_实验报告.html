@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Lab P0 实验报告</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#fff; --text:#1f2329; --muted:#646a73; --line:#e5e6eb; --accent:#2563eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif; line-height:1.75; }
+  .wrap { max-width:1080px; margin:0 auto; padding:32px 20px 64px; }
+  header { background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; border-radius:16px; padding:32px; margin-bottom:24px; }
+  header h1 { margin:0 0 8px; font-size:28px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:20px; }
+  h2 { margin-top:0; font-size:21px; border-left:4px solid var(--accent); padding-left:10px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin:12px 0; }
+  th,td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f2f5fa; }
+  td.num { width:60px; color:var(--muted); text-align:right; }
+  code { background:#f3f4f6; padding:1px 5px; border-radius:4px; font-family:Consolas,monospace; font-size:13px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:16px; border-radius:10px; overflow-x:auto; font-size:13px; line-height:1.5; }
+  img { width:100%; border:1px solid var(--line); border-radius:10px; }
+  .note { color:var(--muted); font-size:14px; }
+  details { margin-top:12px; }
+  summary { cursor:pointer; color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>GPU Lab P0 实验报告</h1><p>图片增强 / 视频编码 / 语音识别 · 全部数据来自本机真实运行</p></header>
+
+  <section>
+    <h2>0. 环境核验</h2>
+    <p>Python 3.13.14；PyTorch 2.14.1+cu130；CUDA 13.0；CPU 线程 6；TF32 关闭。</p>
+    <p>GPU：NVIDIA GeForce GTX 1660 Ti with Max-Q Design，6.0 GiB，计算能力 7.5。</p>
+    <p>FFmpeg：ffmpeg version 8.1.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers；libx264=True，h264_nvenc=True。</p>
+    <p class="note">原有实验 01 的 benchmark.py / results.json / results.csv 与报告已复核，未改动。</p>
+  </section>
+
+  <section>
+    <h2>1. 实验 02：AI 图片增强（Real-ESRGAN x4）</h2>
+    <p>模型来源：https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth；大小 67040989 字节；SHA256 <code>4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1</code>。</p>
+    <table><thead><tr><th>条件</th><th>状态</th><th>平均(s)</th><th>标准差</th><th>PSNR(dB)</th><th>SSIM</th><th>显存峰值(MiB)</th></tr></thead><tbody><tr><td>cpu_fp32</td><td>ok</td><td>29.190</td><td>2.2317</td><td>22.854</td><td>0.88061</td><td>N/A (CPU 无显存)</td></tr><tr><td>gpu_fp32</td><td>ok</td><td>0.647</td><td>0.0024</td><td>22.854</td><td>0.88061</td><td>669.0</td></tr><tr><td>gpu_fp16</td><td>completed_with_invalid_output</td><td>2.645</td><td>0.0024</td><td>N/A</td><td>N/A</td><td>590.4</td></tr></tbody></table>
+    <img src="" alt="图片增强前后对比">
+    <p>CPU 29.19042s vs GPU FP32 0.64684s，加速 <strong>45.1 倍</strong>，且画质指标完全一致。GPU FP16 出现 NaN/Inf，记为 N/A；本机无 Tensor Core，FP16 既没加速也不稳定。</p>
+    <h3>逐行代码讲解（图片推理核心）</h3>
+    <table><thead><tr><th>行号</th><th>代码</th><th>通俗解释</th></tr></thead><tbody><tr><td class='num'>111</td><td><code>def forward(self, x: torch.Tensor) -&gt; torch.Tensor:</code></td><td>定义 RRDBNet 的前向传播：输入低清图，输出 4 倍大图。</td></tr><tr><td class='num'>112</td><td><code>fea = self.conv_first(x)</code></td><td>第一个卷积把 3 通道 RGB 变成 64 通道浅层特征。</td></tr><tr><td class='num'>113</td><td><code>trunk = self.conv_body(self.body(fea))</code></td><td>23 个 RRDB 块加尾部卷积是网络主干，负责恢复细节。</td></tr><tr><td class='num'>114</td><td><code>fea = fea + trunk</code></td><td>全局残差：主干输出加回浅层特征，避免信息丢失、让优化更稳定。</td></tr><tr><td class='num'>115</td><td><code>fea = self.lrelu(self.conv_up1(F.interpolate(fea, scale_factor=2, mode=&quot;nearest&quot;)))</code></td><td>第一次上采样：最近邻放大 2 倍，再卷积和 LeakyReLU 生成新特征。</td></tr><tr><td class='num'>116</td><td><code>fea = self.lrelu(self.conv_up2(F.interpolate(fea, scale_factor=2, mode=&quot;nearest&quot;)))</code></td><td>第二次上采样：再放大 2 倍，累计 4 倍。</td></tr><tr><td class='num'>117</td><td><code>out = self.conv_last(self.lrelu(self.conv_hr(fea)))</code></td><td>最后卷积把 64 通道还原成 3 通道 RGB 输出。</td></tr><tr><td class='num'>118</td><td><code>return out</code></td><td>返回超分结果。</td></tr><tr><td class='num'>193</td><td><code>_, _, h, w = x.shape</code></td><td>读取输入张量形状：批大小、通道、高、宽。</td></tr><tr><td class='num'>194</td><td><code>sf = model.sf</code></td><td>从模型读取放大倍数，本机模型 sf=4。</td></tr><tr><td class='num'>195</td><td><code>if tile &lt;= 0 or (h &lt;= tile and w &lt;= tile):</code></td><td>如果未指定分块，或图像本身小于分块，就走整图推理分支。</td></tr><tr><td class='num'>196</td><td><code>return model(x)</code></td><td>整图直接送进模型，最简单也最快。</td></tr><tr><td class='num'>198</td><td><code>out = torch.empty((1, 3, h * sf, w * sf), device=x.device, dtype=x.dtype)</code></td><td>预分配一张 4 倍大的空图，用于拼接各块结果。</td></tr><tr><td class='num'>199</td><td><code>for iy in range(0, h, tile):</code></td><td>按行遍历分块。</td></tr><tr><td class='num'>200</td><td><code>for ix in range(0, w, tile):</code></td><td>按列遍历分块。</td></tr><tr><td class='num'>201</td><td><code>y0, y1 = max(0, iy - tile_pad), min(h, iy + tile + tile_pad)</code></td><td>计算该块在输入图上的上边界和下边界，向上多取 tile_pad 像素作为上下文。</td></tr><tr><td class='num'>202</td><td><code>x0, x1 = max(0, ix - tile_pad), min(w, ix + tile + tile_pad)</code></td><td>同理计算左右边界。</td></tr><tr><td class='num'>203</td><td><code>crop = x[..., y0:y1, x0:x1]</code></td><td>裁出带上下文的输入小块。</td></tr><tr><td class='num'>204</td><td><code>pred = model(crop)</code></td><td>模型只推理这一小块，显存占用显著降低。</td></tr><tr><td class='num'>205</td><td><code>py0, py1 = (iy - y0) * sf, (min(h, iy + tile) - y0) * sf</code></td><td>算出该块输出中“有效区域”的纵向范围，去掉 padding 对应的部分。</td></tr><tr><td class='num'>206</td><td><code>px0, px1 = (ix - x0) * sf, (min(w, ix + tile) - x0) * sf</code></td><td>算出有效区域的横向范围。</td></tr><tr><td class='num'>207</td><td><code>out[..., iy * sf:min(h, iy + tile) * sf, ix * sf:min(w, ix + tile) * sf] = pred[..., py0:py1, px0:px1]</code></td><td>把有效区域贴到大图对应位置；因为每块都带上下文，拼接处不会出现接缝。</td></tr><tr><td class='num'>208</td><td><code>return out</code></td><td>返回完整放大图。</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>2. 实验 03：视频编码 CPU vs NVENC</h2>
+    <p class="note">CRF 与 CQ 刻度不可直接比较，因此统一使用固定码率 2 Mbps；源视频程序生成，8 秒。</p>
+    <table><thead><tr><th>条件</th><th>分辨率</th><th>平均(s)</th><th>输出(MiB)</th><th>PSNR(dB)</th><th>SSIM</th><th>功耗采样</th></tr></thead><tbody><tr><td>cpu_x264_720p</td><td>1280x720</td><td>2.665</td><td>1.91</td><td>41.291</td><td>0.9912</td><td>8.42 W</td></tr><tr><td>gpu_nvenc_720p</td><td>1280x720</td><td>0.892</td><td>2.24</td><td>40.985</td><td>0.9903</td><td>36.99 W</td></tr><tr><td>cpu_x264_360p</td><td>scaled to 360p</td><td>1.666</td><td>1.84</td><td>54.024</td><td>0.9993</td><td>7.22 W</td></tr><tr><td>gpu_nvenc_360p</td><td>scaled to 360p</td><td>1.333</td><td>2.03</td><td>55.021</td><td>0.9993</td><td>25.09 W</td></tr></tbody></table>
+    <p>720p 加速 <strong>2.99 倍</strong>；NVENC 输出更大、PSNR 略低，这是固定码率下硬件编码与软件编码的真实质量差异。</p>
+    <h3>逐行代码讲解（命令构造与画质测量）</h3>
+    <table><thead><tr><th>行号</th><th>代码</th><th>通俗解释</th></tr></thead><tbody><tr><td class='num'>103</td><td><code>def encoder_cmd(encoder: str, src: Path, out: Path, height: int | None, threads: int) -&gt; list[str]:</code></td><td>定义函数：根据编码器、输入、输出、目标高度和线程数构造 ffmpeg 命令。</td></tr><tr><td class='num'>104</td><td><code>cmd = [</code></td><td>命令列表以 ffmpeg 可执行文件路径开头。</td></tr><tr><td class='num'>105</td><td><code>FFMPEG, &quot;-y&quot;, &quot;-hide_banner&quot;, &quot;-loglevel&quot;, &quot;error&quot;,</code></td><td>-y 覆盖临时输出，-hide_banner 隐藏横幅，-loglevel error 只打印错误。</td></tr><tr><td class='num'>106</td><td><code>&quot;-i&quot;, str(src),</code></td><td>-i 指定输入视频。</td></tr><tr><td class='num'>108</td><td><code>if height and height &lt; HEIGHT:</code></td><td>如果指定了更小的目标高度（如 360p），进入缩放分支。</td></tr><tr><td class='num'>109</td><td><code>cmd += [&quot;-vf&quot;, f&quot;scale=-2:{height}&quot;]</code></td><td>插入 scale 滤镜；-2 表示按 16:9 比例算宽度并保证偶数。</td></tr><tr><td class='num'>110</td><td><code>cmd += [&quot;-an&quot;, &quot;-t&quot;, str(DURATION_SEC), &quot;-pix_fmt&quot;, &quot;yuv420p&quot;]</code></td><td>去掉音频、限制时长、统一像素格式 yuv420p，保证两个条件可比。</td></tr><tr><td class='num'>111</td><td><code>if encoder == &quot;libx264&quot;:</code></td><td>如果编码器是 CPU 的 libx264，进入软编码分支。</td></tr><tr><td class='num'>112</td><td><code>cmd += [&quot;-c:v&quot;, &quot;libx264&quot;, &quot;-preset&quot;, &quot;medium&quot;, &quot;-b:v&quot;, &quot;2M&quot;, &quot;-threads&quot;, str(threads)]</code></td><td>medium 预设、固定 2 Mbps 码率、-threads 6，与 PyTorch CPU 线程数一致。</td></tr><tr><td class='num'>113</td><td><code>elif encoder == &quot;h264_nvenc&quot;:</code></td><td>如果编码器是 NVIDIA NVENC，进入硬编码分支。</td></tr><tr><td class='num'>114</td><td><code># NVENC 不接受 -threads（Threading capabilities: none）</code></td><td>注释说明 NVENC 没有线程参数（由硬件固定功能单元完成）。</td></tr><tr><td class='num'>115</td><td><code>cmd += [&quot;-c:v&quot;, &quot;h264_nvenc&quot;, &quot;-preset&quot;, &quot;p4&quot;, &quot;-b:v&quot;, &quot;2M&quot;]</code></td><td>p4 预设、固定 2 Mbps 码率；不使用 -threads。</td></tr><tr><td class='num'>117</td><td><code>raise ValueError(encoder)</code></td><td>其他编码器不支持，直接报错，避免静默用错配置。</td></tr><tr><td class='num'>118</td><td><code>cmd.append(str(out))</code></td><td>把输出文件路径追加为最后一个参数。</td></tr><tr><td class='num'>119</td><td><code>return cmd</code></td><td>返回完整命令列表，交给 subprocess 执行。</td></tr><tr><td class='num'>124</td><td><code>result: dict[str, str | float] = {&quot;psnr_db&quot;: &quot;N/A&quot;, &quot;ssim&quot;: &quot;N/A&quot;}</code></td><td>初始化 PSNR/SSIM 结果为 N/A，避免失败时编造数字。</td></tr><tr><td class='num'>125</td><td><code>ref_chain = f&quot;[1:v]scale=-2:{height}[ref]&quot; if height else &quot;[1:v]null[ref]&quot;</code></td><td>360p 条件需要先把参考源缩放到 360p，才能和 360p 输出逐帧比较。</td></tr><tr><td class='num'>126</td><td><code>for filt, key, pattern in [</code></td><td>依次计算 PSNR 和 SSIM 两个指标。</td></tr><tr><td class='num'>127</td><td><code>(&quot;psnr&quot;, &quot;psnr_db&quot;, r&quot;average:([0-9.]+|inf)&quot;),</code></td><td>PSNR 从 ffmpeg 输出的 average: 字段解析。</td></tr><tr><td class='num'>128</td><td><code>(&quot;ssim&quot;, &quot;ssim&quot;, r&quot;All:([0-9.]+)&quot;),</code></td><td>SSIM 从 All: 字段解析。</td></tr><tr><td class='num'>133</td><td><code>&quot;-filter_complex&quot;, f&quot;{ref_chain};[0:v][ref]{filt}&quot;, &quot;-an&quot;, &quot;-f&quot;, &quot;null&quot;, &quot;-&quot;,</code></td><td>用 filter_complex 把输出视频和参考视频接进同一个滤镜。</td></tr><tr><td class='num'>135</td><td><code>matches = re.findall(pattern, r.stderr)</code></td><td>用正则从 ffmpeg 日志中抓取指标数值。</td></tr><tr><td class='num'>138</td><td><code>result[key] = float(&quot;inf&quot;) if val == &quot;inf&quot; else round(float(val), 4)</code></td><td>把字符串转成浮点数，保留 4 位。</td></tr><tr><td class='num'>140</td><td><code>result[key] = f&quot;N/A ({type(exc).__name__})&quot;</code></td><td>解析失败就记录 N/A 及异常类型，不伪造结果。</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>3. 实验 04：Whisper 中文语音识别</h2>
+    <p>tiny 模型 75572083 字节；加载 22.3116s（首次运行包含 72.1 MiB 模型下载时间（约 19s），非纯加载耗时）。音频 10.272s，程序生成。</p>
+    <table><thead><tr><th>条件</th><th>平均(s)</th><th>CER</th><th>显存峰值(MiB)</th><th>识别文本</th></tr></thead><tbody><tr><td>cpu</td><td>0.598</td><td>0.3333</td><td>N/A</td><td>這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日 星期三</td></tr><tr><td>gpu</td><td>0.802</td><td>0.3333</td><td>204.3</td><td>這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日 星期三</td></tr></tbody></table>
+    <p>GPU 反而慢 <strong>1.34 倍</strong>：tiny 负载太小，内核启动开销占主导；两侧识别文本一致，说明速度差异不等于结果差异。视频抽音频→TXT/SRT 字幕流程已跑通。</p>
+    <h3>逐行代码讲解（计时与字幕导出）</h3>
+    <table><thead><tr><th>行号</th><th>代码</th><th>通俗解释</th></tr></thead><tbody><tr><td class='num'>122</td><td><code>def run_condition(</code></td><td>定义单条件测量函数：给定设备、模型、音频和重复次数，返回真实耗时与识别结果。</td></tr><tr><td class='num'>125</td><td><code>rec: dict[str, Any] = {</code></td><td>先建立结果字典，默认状态为 ok。</td></tr><tr><td class='num'>130</td><td><code>&quot;language&quot;: &quot;zh&quot;,</code></td><td>固定识别语言为 zh，避免自动检测引入随机性。</td></tr><tr><td class='num'>131</td><td><code>&quot;temperature&quot;: 0.0,</code></td><td>temperature=0 表示贪心解码，结果可复现。</td></tr><tr><td class='num'>134</td><td><code>dev = torch.device(device)</code></td><td>把字符串设备名转成 torch.device。</td></tr><tr><td class='num'>136</td><td><code>for _ in range(warmup):</code></td><td>预热循环：正式计时前先跑一次，不计入统计。</td></tr><tr><td class='num'>137</td><td><code>model.transcribe(audio, language=&quot;zh&quot;, fp16=(device == &quot;cuda&quot;))</code></td><td>调用 Whisper 转写；GPU 用 fp16，CPU 用 fp32。</td></tr><tr><td class='num'>138</td><td><code>if device == &quot;cuda&quot;:</code></td><td>如果是 CUDA 设备，进入同步与显存统计准备。</td></tr><tr><td class='num'>139</td><td><code>torch.cuda.synchronize()</code></td><td>同步，确保预热任务已经完成。</td></tr><tr><td class='num'>140</td><td><code>torch.cuda.reset_peak_memory_stats()</code></td><td>重置显存峰值统计，之后的峰值只统计本次正式测试。</td></tr><tr><td class='num'>141</td><td><code>torch.cuda.empty_cache()</code></td><td>清空缓存分配器，避免上一次测试残留。</td></tr><tr><td class='num'>143</td><td><code>samples: list[dict[str, str]] = []</code></td><td>建立遥测样本列表和停止信号。</td></tr><tr><td class='num'>146</td><td><code>def sampler() -&gt; None:</code></td><td>定义采样函数：每 0.25 秒读一次温度/利用率/功耗。</td></tr><tr><td class='num'>151</td><td><code>th = threading.Thread(target=sampler, daemon=True)</code></td><td>启动采样线程，让它和推理并行运行。</td></tr><tr><td class='num'>155</td><td><code>for _ in range(repeats):</code></td><td>正式计时循环，重复 repeats 次。</td></tr><tr><td class='num'>156</td><td><code>if device == &quot;cuda&quot;:</code></td><td>CUDA 计时前先同步。</td></tr><tr><td class='num'>158</td><td><code>t0 = time.perf_counter()</code></td><td>用高精度计时器记录开始时间。</td></tr><tr><td class='num'>159</td><td><code>result = model.transcribe(audio, language=&quot;zh&quot;, fp16=(device == &quot;cuda&quot;))</code></td><td>核心操作：Whisper 转写整段 16kHz 音频。</td></tr><tr><td class='num'>160</td><td><code>if device == &quot;cuda&quot;:</code></td><td>CUDA 计时后再次同步，确保真的算完。</td></tr><tr><td class='num'>162</td><td><code>t1 = time.perf_counter()</code></td><td>记录结束时间。</td></tr><tr><td class='num'>163</td><td><code>times.append(t1 - t0)</code></td><td>把单次耗时加入列表。</td></tr><tr><td class='num'>168</td><td><code>rec[&quot;warmup&quot;] = warmup</code></td><td>记录预热和重复次数，保证可复现。</td></tr><tr><td class='num'>170</td><td><code>rec[&quot;times_sec&quot;] = [round(t, 4) for t in times]</code></td><td>保存每次的原始耗时，而不是只给平均值。</td></tr><tr><td class='num'>171</td><td><code>rec[&quot;mean_sec&quot;] = round(statistics.mean(times), 4)</code></td><td>计算平均耗时。</td></tr><tr><td class='num'>172</td><td><code>rec[&quot;std_sec&quot;] = round(statistics.pstdev(times), 4)</code></td><td>计算标准差，反映波动。</td></tr><tr><td class='num'>173</td><td><code>rec[&quot;transcript&quot;] = result[&quot;text&quot;].strip()</code></td><td>保存识别文本。</td></tr><tr><td class='num'>174</td><td><code>rec[&quot;cer&quot;] = cer(normalize(REFERENCE), normalize(rec[&quot;transcript&quot;]))</code></td><td>与已知参考文本计算字错误率 CER。</td></tr><tr><td class='num'>175</td><td><code>rec[&quot;segment_count&quot;] = len(result[&quot;segments&quot;])</code></td><td>记录分段数量（SRT 字幕的条数）。</td></tr><tr><td class='num'>176</td><td><code>txt_path = OUTPUT_DIR / f&quot;transcript_{name}.txt&quot;</code></td><td>保存 TXT 文件。</td></tr><tr><td class='num'>178</td><td><code>srt_path = OUTPUT_DIR / f&quot;subtitle_{name}.srt&quot;</code></td><td>保存 SRT 字幕文件。</td></tr><tr><td class='num'>183</td><td><code>rec[&quot;vram_peak_mib&quot;] = round(torch.cuda.max_memory_allocated() / 1024 ** 2, 2)</code></td><td>读取 GPU 显存峰值。</td></tr><tr><td class='num'>188</td><td><code>rec[&quot;telemetry_peak&quot;] = {</code></td><td>汇总遥测采样中的最大值。</td></tr><tr><td class='num'>192</td><td><code>rec[&quot;timing_scope&quot;] = &quot;仅 transcribe 推理；不含模型加载与音频解码&quot;</code></td><td>明确记录计时范围：只含推理，不含模型加载和音频解码。</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>4. 失败项、局限性与许可证</h2>
+    <ol>
+      <li>GPU FP16 图片增强输出 NaN/Inf，画质指标记为 N/A，未伪造。</li>
+      <li>GFPGAN 人脸修复未启用：许可含 DFDNet CC BY-NC-SA 4.0 与 NVIDIA 非商业条款，且 Python 3.13/NumPy2 兼容性未验证。</li>
+      <li>Whisper tiny 的 GPU 耗时高于 CPU；更大模型未在本轮验证。</li>
+      <li>视频遥测为 nvidia-smi 0.25s 采样，短任务可能漏峰值；非专业功耗计。</li>
+      <li>仅验证 NVIDIA CUDA 路径；AMD / Intel / Apple Silicon 未验证，不作支持声明。</li>
+      <li>Real-ESRGAN 代码 BSD-3-Clause；权重未单独声明许可，商用前自行确认。openai-whisper MIT；edge-tts LGPL-3.0-only AND MIT（仅开发期生成素材，不随项目分发）。</li>
+    </ol>
+    <details><summary>exp02_image_enhance.py（完整源码，带行号）</summary><pre>   1  #!/usr/bin/env python3
+   2  # -*- coding: utf-8 -*-
+   3  &quot;&quot;&quot;
+   4  实验 02：AI 图片增强（Real-ESRGAN x4）CPU / GPU 真实对照实验
+   5  
+   6  设计原则：
+   7  - 不依赖 basicsr / facexlib / gfpgan（Python 3.13 + NumPy 2 下兼容性差，且 GFPGAN 含非商业许可条款）。
+   8    这里用与官方 Real-ESRGAN_x4plus 完全一致的 RRDBNet 结构自行实现推理，直接加载官方 .pth 权重。
+   9  - 测试素材全部由程序生成，包含高分辨率 ground truth，不使用任何私人照片。
+  10  - 原图只读，输出写入独立目录，绝不覆盖输入。
+  11  - 所有耗时、显存、画质指标均来自真实运行；失败项写入结果，不伪造。
+  12  
+  13  运行：
+  14      .venv/Scripts/python.exe exp02_image_enhance.py
+  15  
+  16  可选：
+  17      .venv/Scripts/python.exe exp02_image_enhance.py --cpu-repeats 2 --gpu-repeats 5 --tile 0
+  18  &quot;&quot;&quot;
+  19  
+  20  from __future__ import annotations
+  21  
+  22  import argparse
+  23  import csv
+  24  import hashlib
+  25  import io
+  26  import json
+  27  import platform
+  28  import shutil
+  29  import statistics
+  30  import subprocess
+  31  import sys
+  32  import time
+  33  from datetime import datetime
+  34  from pathlib import Path
+  35  from typing import Any
+  36  
+  37  import numpy as np
+  38  import torch
+  39  import torch.nn as nn
+  40  import torch.nn.functional as F
+  41  from PIL import Image, ImageDraw, ImageFilter
+  42  
+  43  BASE_DIR = Path(__file__).resolve().parent
+  44  INPUT_DIR = BASE_DIR / &quot;exp02_inputs&quot;
+  45  OUTPUT_DIR = BASE_DIR / &quot;exp02_outputs&quot;
+  46  WEIGHTS_PATH = BASE_DIR / &quot;weights&quot; / &quot;RealESRGAN_x4plus.pth&quot;
+  47  MODEL_URL = &quot;https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth&quot;
+  48  
+  49  GT_SIZE = 1024
+  50  DEGRADED_SIZE = 256
+  51  SCALE = 4
+  52  
+  53  
+  54  # ---------------------------------------------------------------------------
+  55  # 1. 与官方 Real-ESRGAN_x4plus 一致的网络结构（RRDBNet, nf=64, nb=23, gc=32）
+  56  # ---------------------------------------------------------------------------
+  57  class ResidualDenseBlock(nn.Module):
+  58      &quot;&quot;&quot;RDB：5 层卷积，每层输出拼接到下一层输入，残差系数 0.2。&quot;&quot;&quot;
+  59  
+  60      def __init__(self, nf: int = 64, gc: int = 32) -&gt; None:
+  61          super().__init__()
+  62          self.conv1 = nn.Conv2d(nf, gc, 3, 1, 1, bias=True)
+  63          self.conv2 = nn.Conv2d(nf + gc, gc, 3, 1, 1, bias=True)
+  64          self.conv3 = nn.Conv2d(nf + 2 * gc, gc, 3, 1, 1, bias=True)
+  65          self.conv4 = nn.Conv2d(nf + 3 * gc, gc, 3, 1, 1, bias=True)
+  66          self.conv5 = nn.Conv2d(nf + 4 * gc, nf, 3, 1, 1, bias=True)
+  67          self.lrelu = nn.LeakyReLU(negative_slope=0.2, inplace=True)
+  68  
+  69      def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+  70          x1 = self.lrelu(self.conv1(x))
+  71          x2 = self.lrelu(self.conv2(torch.cat((x, x1), 1)))
+  72          x3 = self.lrelu(self.conv3(torch.cat((x, x1, x2), 1)))
+  73          x4 = self.lrelu(self.conv4(torch.cat((x, x1, x2, x3), 1)))
+  74          x5 = self.conv5(torch.cat((x, x1, x2, x3, x4), 1))
+  75          return x5 * 0.2 + x
+  76  
+  77  
+  78  class RRDB(nn.Module):
+  79      &quot;&quot;&quot;三个 RDB 串联，再乘 0.2 加回输入（残差中的残差）。&quot;&quot;&quot;
+  80  
+  81      def __init__(self, nf: int = 64, gc: int = 32) -&gt; None:
+  82          super().__init__()
+  83          # 使用官方权重中的键名 rdb1/rdb2/rdb3，保证 strict=True 能加载
+  84          self.rdb1 = ResidualDenseBlock(nf, gc)
+  85          self.rdb2 = ResidualDenseBlock(nf, gc)
+  86          self.rdb3 = ResidualDenseBlock(nf, gc)
+  87  
+  88      def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+  89          out = self.rdb1(x)
+  90          out = self.rdb2(out)
+  91          out = self.rdb3(out)
+  92          return out * 0.2 + x
+  93  
+  94  
+  95  class RRDBNet(nn.Module):
+  96      &quot;&quot;&quot;RealESRGAN_x4plus 主体：23 个 RRDB + 两次最近邻上采样。&quot;&quot;&quot;
+  97  
+  98      def __init__(self, in_nc: int = 3, out_nc: int = 3, nf: int = 64, nb: int = 23, gc: int = 32, sf: int = 4) -&gt; None:
+  99          super().__init__()
+ 100          self.sf = sf
+ 101          # 键名与官方 BasicSR RRDBNet 一致，便于 strict=True 加载官方权重
+ 102          self.conv_first = nn.Conv2d(in_nc, nf, 3, 1, 1, bias=True)
+ 103          self.body = nn.Sequential(*[RRDB(nf, gc) for _ in range(nb)])
+ 104          self.conv_body = nn.Conv2d(nf, nf, 3, 1, 1, bias=True)
+ 105          self.conv_up1 = nn.Conv2d(nf, nf, 3, 1, 1, bias=True)
+ 106          self.conv_up2 = nn.Conv2d(nf, nf, 3, 1, 1, bias=True)
+ 107          self.conv_hr = nn.Conv2d(nf, nf, 3, 1, 1, bias=True)
+ 108          self.conv_last = nn.Conv2d(nf, out_nc, 3, 1, 1, bias=True)
+ 109          self.lrelu = nn.LeakyReLU(negative_slope=0.2, inplace=True)
+ 110  
+ 111      def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+ 112          fea = self.conv_first(x)
+ 113          trunk = self.conv_body(self.body(fea))
+ 114          fea = fea + trunk
+ 115          fea = self.lrelu(self.conv_up1(F.interpolate(fea, scale_factor=2, mode=&quot;nearest&quot;)))
+ 116          fea = self.lrelu(self.conv_up2(F.interpolate(fea, scale_factor=2, mode=&quot;nearest&quot;)))
+ 117          out = self.conv_last(self.lrelu(self.conv_hr(fea)))
+ 118          return out
+ 119  
+ 120  
+ 121  # ---------------------------------------------------------------------------
+ 122  # 2. 程序生成测试素材（含 ground truth）
+ 123  # ---------------------------------------------------------------------------
+ 124  def make_test_assets() -&gt; dict[str, Any]:
+ 125      &quot;&quot;&quot;生成一张高分辨率合成图，再退化成模糊/压缩/带噪的低清图。&quot;&quot;&quot;
+ 126      INPUT_DIR.mkdir(parents=True, exist_ok=True)
+ 127      OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+ 128      rng = np.random.default_rng(20261209)
+ 129  
+ 130      # 高分辨率 ground truth：渐变背景 + 几何图形 + 细密条纹 + 文字
+ 131      yy, xx = np.mgrid[0:GT_SIZE, 0:GT_SIZE].astype(np.float32)
+ 132      bg = np.zeros((GT_SIZE, GT_SIZE, 3), dtype=np.float32)
+ 133      bg[..., 0] = 40 + 180 * xx / GT_SIZE
+ 134      bg[..., 1] = 60 + 120 * yy / GT_SIZE
+ 135      bg[..., 2] = 160 - 80 * (xx + yy) / (2 * GT_SIZE)
+ 136      gt = Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8), &quot;RGB&quot;)
+ 137      draw = ImageDraw.Draw(gt)
+ 138      draw.rectangle((120, 120, 500, 500), fill=(230, 40, 40), outline=(255, 255, 0), width=6)
+ 139      draw.ellipse((520, 150, 900, 530), fill=(30, 200, 90), outline=(255, 255, 255), width=6)
+ 140      for i in range(0, GT_SIZE, 24):
+ 141          draw.line((i, 700, i + 10, 980), fill=(20, 20, 20), width=3)
+ 142      for i in range(0, GT_SIZE, 16):
+ 143          draw.line((640 + i // 4, 620 + i, 1000, 620 + i), fill=(255, 220, 0), width=2)
+ 144      draw.text((80, 40), &quot;GPU LAB SYNTHETIC TEST&quot;, fill=(255, 255, 255))
+ 145      draw.text((80, 560), &quot;edges / stripes / text&quot;, fill=(255, 255, 255))
+ 146      gt_path = INPUT_DIR / &quot;gt_1024.png&quot;
+ 147      gt.save(gt_path)
+ 148  
+ 149      # 退化：Bicubic 下采样 -&gt; 轻微模糊 -&gt; JPEG 压缩 -&gt; 高斯噪声
+ 150      degraded = gt.resize((DEGRADED_SIZE, DEGRADED_SIZE), Image.BICUBIC)
+ 151      degraded = degraded.filter(ImageFilter.GaussianBlur(radius=0.7))
+ 152      buf = io.BytesIO()
+ 153      degraded.save(buf, format=&quot;JPEG&quot;, quality=55)
+ 154      buf.seek(0)
+ 155      degraded = Image.open(buf).convert(&quot;RGB&quot;)
+ 156      arr = np.asarray(degraded).astype(np.float32)
+ 157      arr = np.clip(arr + rng.normal(0.0, 6.0, arr.shape), 0, 255).astype(np.uint8)
+ 158      degraded = Image.fromarray(arr, &quot;RGB&quot;)
+ 159      degraded_path = INPUT_DIR / &quot;degraded_input.png&quot;
+ 160      degraded.save(degraded_path)
+ 161  
+ 162      # Bicubic 基线，供“不花钱的算法”对照
+ 163      bicubic_path = OUTPUT_DIR / &quot;baseline_bicubic.png&quot;
+ 164      degraded.resize((GT_SIZE, GT_SIZE), Image.BICUBIC).save(bicubic_path)
+ 165  
+ 166      return {
+ 167          &quot;method&quot;: &quot;程序生成的合成图，不含任何私人照片&quot;,
+ 168          &quot;ground_truth&quot;: str(gt_path.name),
+ 169          &quot;ground_truth_size&quot;: [GT_SIZE, GT_SIZE],
+ 170          &quot;degraded_input&quot;: str(degraded_path.name),
+ 171          &quot;degraded_size&quot;: [DEGRADED_SIZE, DEGRADED_SIZE],
+ 172          &quot;degradation_steps&quot;: [
+ 173              f&quot;Bicubic 下采样 {GT_SIZE}-&gt;{DEGRADED_SIZE}&quot;,
+ 174              &quot;GaussianBlur(radius=0.7)&quot;,
+ 175              &quot;JPEG quality=55&quot;,
+ 176              &quot;Gaussian noise sigma=6 (seed=20261209)&quot;,
+ 177          ],
+ 178          &quot;input_sha256&quot;: hashlib.sha256(degraded_path.read_bytes()).hexdigest(),
+ 179      }
+ 180  
+ 181  
+ 182  # ---------------------------------------------------------------------------
+ 183  # 3. 推理：支持整图与分块（OOM 自动降 tile）
+ 184  # ---------------------------------------------------------------------------
+ 185  @torch.inference_mode()
+ 186  def infer_tiled(
+ 187      model: nn.Module,
+ 188      x: torch.Tensor,
+ 189      tile: int,
+ 190      tile_pad: int = 16,
+ 191  ) -&gt; torch.Tensor:
+ 192      &quot;&quot;&quot;分块推理：每块带 tile_pad 上下文，只取中心区域，拼接后无缝。&quot;&quot;&quot;
+ 193      _, _, h, w = x.shape
+ 194      sf = model.sf
+ 195      if tile &lt;= 0 or (h &lt;= tile and w &lt;= tile):
+ 196          return model(x)
+ 197  
+ 198      out = torch.empty((1, 3, h * sf, w * sf), device=x.device, dtype=x.dtype)
+ 199      for iy in range(0, h, tile):
+ 200          for ix in range(0, w, tile):
+ 201              y0, y1 = max(0, iy - tile_pad), min(h, iy + tile + tile_pad)
+ 202              x0, x1 = max(0, ix - tile_pad), min(w, ix + tile + tile_pad)
+ 203              crop = x[..., y0:y1, x0:x1]
+ 204              pred = model(crop)
+ 205              py0, py1 = (iy - y0) * sf, (min(h, iy + tile) - y0) * sf
+ 206              px0, px1 = (ix - x0) * sf, (min(w, ix + tile) - x0) * sf
+ 207              out[..., iy * sf:min(h, iy + tile) * sf, ix * sf:min(w, ix + tile) * sf] = pred[..., py0:py1, px0:px1]
+ 208      return out
+ 209  
+ 210  
+ 211  def sync(device: torch.device) -&gt; None:
+ 212      if device.type == &quot;cuda&quot;:
+ 213          torch.cuda.synchronize(device)
+ 214  
+ 215  
+ 216  def nvidia_telemetry() -&gt; dict[str, str]:
+ 217      &quot;&quot;&quot;记录 GPU 温度/利用率/功耗；不可用时返回 N/A。&quot;&quot;&quot;
+ 218      exe = shutil.which(&quot;nvidia-smi&quot;)
+ 219      if not exe:
+ 220          return {&quot;temperature_C&quot;: &quot;N/A&quot;, &quot;utilization_percent&quot;: &quot;N/A&quot;, &quot;power_W&quot;: &quot;N/A&quot;}
+ 221      try:
+ 222          raw = subprocess.check_output(
+ 223              [exe, &quot;--query-gpu=temperature.gpu,utilization.gpu,power.draw&quot;, &quot;--format=csv,noheader,nounits&quot;],
+ 224              text=True, timeout=10, stderr=subprocess.STDOUT,
+ 225          ).strip().splitlines()[0]
+ 226          parts = [p.strip() for p in raw.split(&quot;,&quot;)]
+ 227          return {&quot;temperature_C&quot;: parts[0], &quot;utilization_percent&quot;: parts[1], &quot;power_W&quot;: parts[2]}
+ 228      except Exception as exc:  # noqa: BLE001
+ 229          return {&quot;temperature_C&quot;: &quot;N/A&quot;, &quot;utilization_percent&quot;: &quot;N/A&quot;, &quot;power_W&quot;: &quot;N/A&quot;, &quot;reason&quot;: str(exc)}
+ 230  
+ 231  
+ 232  # ---------------------------------------------------------------------------
+ 233  # 4. 画质指标：PSNR / SSIM（自行实现，不装 skimage）
+ 234  # ---------------------------------------------------------------------------
+ 235  def to_float_tensor(img: Image.Image) -&gt; torch.Tensor:
+ 236      arr = np.asarray(img).astype(np.float32) / 255.0
+ 237      return torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0)
+ 238  
+ 239  
+ 240  def psnr(a: torch.Tensor, b: torch.Tensor) -&gt; float:
+ 241      mse = torch.mean((a - b) ** 2)
+ 242      if mse.item() == 0:
+ 243          return float(&quot;inf&quot;)
+ 244      return float((10 * torch.log10(1.0 / mse)).item())
+ 245  
+ 246  
+ 247  def ssim(a: torch.Tensor, b: torch.Tensor) -&gt; float:
+ 248      &quot;&quot;&quot;单通道全局 SSIM，11x11 高斯窗 sigma=1.5。&quot;&quot;&quot;
+ 249      x = torch.arange(-5, 6, dtype=torch.float32)
+ 250      g = torch.exp(-(x ** 2) / (2 * 1.5 ** 2))
+ 251      g = g / g.sum()
+ 252      kernel = torch.outer(g, g)[None, None, :, :].to(a.device)
+ 253      a = a.mean(dim=1, keepdim=True)
+ 254      b = b.mean(dim=1, keepdim=True)
+ 255      mu_a = F.conv2d(a, kernel, padding=5)
+ 256      mu_b = F.conv2d(b, kernel, padding=5)
+ 257      mu_a2, mu_b2, mu_ab = mu_a ** 2, mu_b ** 2, mu_a * mu_b
+ 258      var_a = F.conv2d(a * a, kernel, padding=5) - mu_a2
+ 259      var_b = F.conv2d(b * b, kernel, padding=5) - mu_b2
+ 260      cov_ab = F.conv2d(a * b, kernel, padding=5) - mu_ab
+ 261      c1, c2 = 0.01 ** 2, 0.03 ** 2
+ 262      s = ((2 * mu_ab + c1) * (2 * cov_ab + c2)) / ((mu_a2 + mu_b2 + c1) * (var_a + var_b + c2))
+ 263      return float(s.mean().item())
+ 264  
+ 265  
+ 266  # ---------------------------------------------------------------------------
+ 267  # 5. 单个条件（设备/精度）的真实测量
+ 268  # ---------------------------------------------------------------------------
+ 269  def run_condition(
+ 270      name: str,
+ 271      device: torch.device,
+ 272      dtype: torch.dtype,
+ 273      weight_sd: dict[str, torch.Tensor],
+ 274      x: torch.Tensor,
+ 275      gt_t: torch.Tensor,
+ 276      args: argparse.Namespace,
+ 277  ) -&gt; dict[str, Any]:
+ 278      result: dict[str, Any] = {
+ 279          &quot;name&quot;: name,
+ 280          &quot;device&quot;: device.type,
+ 281          &quot;dtype&quot;: str(dtype).replace(&quot;torch.&quot;, &quot;&quot;),
+ 282          &quot;status&quot;: &quot;ok&quot;,
+ 283          &quot;error&quot;: None,
+ 284      }
+ 285      try:
+ 286          t_load0 = time.perf_counter()
+ 287          model = RRDBNet(3, 3, 64, 23, 32, 4)
+ 288          model.load_state_dict(weight_sd, strict=True)
+ 289          model.eval().to(device=device, dtype=dtype)
+ 290          sync(device)
+ 291          t_load1 = time.perf_counter()
+ 292          result[&quot;model_load_sec&quot;] = round(t_load1 - t_load0, 4)
+ 293  
+ 294          x_dev = x.to(device=device, dtype=dtype)
+ 295          sync(device)
+ 296  
+ 297          warmup = args.cpu_warmup if device.type == &quot;cpu&quot; else args.gpu_warmup
+ 298          repeats = args.cpu_repeats if device.type == &quot;cpu&quot; else args.gpu_repeats
+ 299          tile = args.tile
+ 300  
+ 301          if device.type == &quot;cuda&quot;:
+ 302              torch.cuda.reset_peak_memory_stats(device)
+ 303              torch.cuda.empty_cache()
+ 304  
+ 305          oom_retries = 0
+ 306          used_tile = tile
+ 307          while True:
+ 308              try:
+ 309                  for _ in range(warmup):
+ 310                      _ = infer_tiled(model, x_dev, used_tile, args.tile_pad)
+ 311                  sync(device)
+ 312                  break
+ 313              except RuntimeError as exc:
+ 314                  if &quot;out of memory&quot; not in str(exc).lower() or device.type != &quot;cuda&quot; or used_tile &lt;= 0:
+ 315                      raise
+ 316                  oom_retries += 1
+ 317                  used_tile = max(64, used_tile // 2)
+ 318                  torch.cuda.empty_cache()
+ 319                  if used_tile == 64 and oom_retries &gt; 6:
+ 320                      raise
+ 321                  print(f&quot;  [{name}] CUDA OOM，自动降低 tile 到 {used_tile}（第 {oom_retries} 次）&quot;)
+ 322  
+ 323          result[&quot;oom_retries&quot;] = oom_retries
+ 324          result[&quot;tile_used&quot;] = used_tile
+ 325          result[&quot;warmup&quot;] = warmup
+ 326          result[&quot;repeats&quot;] = repeats
+ 327  
+ 328          times = []
+ 329          for _ in range(repeats):
+ 330              sync(device)
+ 331              t0 = time.perf_counter()
+ 332              out = infer_tiled(model, x_dev, used_tile, args.tile_pad)
+ 333              sync(device)
+ 334              t1 = time.perf_counter()
+ 335              times.append(t1 - t0)
+ 336  
+ 337          result[&quot;times_sec&quot;] = [round(t, 5) for t in times]
+ 338          result[&quot;mean_sec&quot;] = round(statistics.mean(times), 5)
+ 339          result[&quot;median_sec&quot;] = round(statistics.median(times), 5)
+ 340          result[&quot;std_sec&quot;] = round(statistics.pstdev(times), 5)
+ 341          result[&quot;min_sec&quot;] = round(min(times), 5)
+ 342  
+ 343          if device.type == &quot;cuda&quot;:
+ 344              result[&quot;vram_peak_mib&quot;] = round(torch.cuda.max_memory_allocated(device) / 1024 ** 2, 2)
+ 345              result[&quot;vram_reserved_mib&quot;] = round(torch.cuda.memory_reserved(device) / 1024 ** 2, 2)
+ 346              result[&quot;telemetry_during_test&quot;] = nvidia_telemetry()
+ 347          else:
+ 348              result[&quot;vram_peak_mib&quot;] = &quot;N/A (CPU 无显存)&quot;
+ 349              result[&quot;vram_reserved_mib&quot;] = &quot;N/A&quot;
+ 350              result[&quot;telemetry_during_test&quot;] = {&quot;temperature_C&quot;: &quot;N/A&quot;, &quot;utilization_percent&quot;: &quot;N/A&quot;, &quot;power_W&quot;: &quot;N/A&quot;}
+ 351  
+ 352          # 数值有效性检查：fp16 在部分模型上会溢出为 NaN/Inf，不能伪造画质指标
+ 353          if not bool(torch.isfinite(out).all().item()):
+ 354              result[&quot;status&quot;] = &quot;completed_with_invalid_output&quot;
+ 355              result[&quot;error&quot;] = &quot;输出含 NaN/Inf（fp16 数值溢出），画质指标记为 N/A&quot;
+ 356              result[&quot;psnr_db&quot;] = &quot;N/A&quot;
+ 357              result[&quot;ssim&quot;] = &quot;N/A&quot;
+ 358              result[&quot;output_file&quot;] = None
+ 359              print(f&quot;  [{name}] 输出含 NaN/Inf，画质指标记为 N/A&quot;)
+ 360          else:
+ 361              # 画质：GPU fp16 输出先转回 fp32 再比较
+ 362              out_f = out.detach().to(device=&quot;cpu&quot;, dtype=torch.float32).clamp(0, 1)
+ 363              gt_c = gt_t[:, :, :out_f.shape[-2], :out_f.shape[-1]]
+ 364              result[&quot;psnr_db&quot;] = round(psnr(out_f, gt_c), 3)
+ 365              result[&quot;ssim&quot;] = round(ssim(out_f, gt_c), 5)
+ 366  
+ 367              out_img = Image.fromarray(
+ 368                  (out_f.squeeze(0).permute(1, 2, 0).numpy() * 255).astype(np.uint8), &quot;RGB&quot;
+ 369              )
+ 370              out_path = OUTPUT_DIR / f&quot;enhanced_{name}.png&quot;
+ 371              out_img.save(out_path)
+ 372              result[&quot;output_file&quot;] = out_path.name
+ 373          del model, x_dev, out
+ 374          if &quot;out_f&quot; in locals():
+ 375              del out_f
+ 376          if device.type == &quot;cuda&quot;:
+ 377              torch.cuda.empty_cache()
+ 378      except Exception as exc:  # noqa: BLE001
+ 379          result[&quot;status&quot;] = &quot;failed&quot;
+ 380          result[&quot;error&quot;] = f&quot;{type(exc).__name__}: {exc}&quot;
+ 381          print(f&quot;  [{name}] 失败：{result[&#x27;error&#x27;]}&quot;)
+ 382      return result
+ 383  
+ 384  
+ 385  # ---------------------------------------------------------------------------
+ 386  # 6. 前后对比拼图
+ 387  # ---------------------------------------------------------------------------
+ 388  def make_comparison(results: list[dict[str, Any]], baseline_path: Path, gt_path: Path) -&gt; Path:
+ 389      labels = [&quot;Degraded input&quot;, &quot;Bicubic baseline&quot;, &quot;CPU FP32&quot;, &quot;GPU FP32&quot;, &quot;GPU FP16&quot;, &quot;Ground truth&quot;]
+ 390      by_name = {r.get(&quot;name&quot;): r for r in results}
+ 391  
+ 392      def output_of(name: str) -&gt; Path:
+ 393          fname = by_name.get(name, {}).get(&quot;output_file&quot;)
+ 394          return OUTPUT_DIR / fname if fname else OUTPUT_DIR / &quot;__none__.png&quot;
+ 395  
+ 396      paths = [
+ 397          INPUT_DIR / &quot;degraded_input.png&quot;,
+ 398          baseline_path,
+ 399          output_of(&quot;cpu_fp32&quot;),
+ 400          output_of(&quot;gpu_fp32&quot;),
+ 401          output_of(&quot;gpu_fp16&quot;),
+ 402          gt_path,
+ 403      ]
+ 404      cell = 360
+ 405      label_h = 34
+ 406      canvas = Image.new(&quot;RGB&quot;, (cell * 3, (cell + label_h) * 2), (245, 245, 245))
+ 407      draw = ImageDraw.Draw(canvas)
+ 408      for i, (label, path) in enumerate(zip(labels, paths)):
+ 409          col, row = i % 3, i // 3
+ 410          px, py = col * cell, row * (cell + label_h)
+ 411          if path.exists():
+ 412              img = Image.open(path).convert(&quot;RGB&quot;).resize((cell, cell), Image.BICUBIC)
+ 413              canvas.paste(img, (px, py + label_h))
+ 414          else:
+ 415              draw.rectangle((px, py + label_h, px + cell, py + cell + label_h), fill=(220, 220, 220))
+ 416              draw.text((px + 12, py + label_h + 12), &quot;N/A (see results)&quot;, fill=(90, 90, 90))
+ 417          draw.rectangle((px, py, px + cell, py + label_h), fill=(30, 41, 59))
+ 418          draw.text((px + 8, py + 10), label, fill=(255, 255, 255))
+ 419      out = OUTPUT_DIR / &quot;comparison_before_after.png&quot;
+ 420      canvas.save(out)
+ 421      return out
+ 422  
+ 423  
+ 424  # ---------------------------------------------------------------------------
+ 425  # 7. 主流程
+ 426  # ---------------------------------------------------------------------------
+ 427  def main() -&gt; None:
+ 428      parser = argparse.ArgumentParser(description=&quot;实验 02：Real-ESRGAN CPU/GPU 图片增强&quot;)
+ 429      parser.add_argument(&quot;--cpu-warmup&quot;, type=int, default=1)
+ 430      parser.add_argument(&quot;--cpu-repeats&quot;, type=int, default=2)
+ 431      parser.add_argument(&quot;--gpu-warmup&quot;, type=int, default=2)
+ 432      parser.add_argument(&quot;--gpu-repeats&quot;, type=int, default=5)
+ 433      parser.add_argument(&quot;--tile&quot;, type=int, default=0, help=&quot;0=整图；显存不足时自动减半&quot;)
+ 434      parser.add_argument(&quot;--tile-pad&quot;, type=int, default=16)
+ 435      args = parser.parse_args()
+ 436  
+ 437      torch.backends.cuda.matmul.allow_tf32 = False
+ 438      if hasattr(torch, &quot;set_float32_matmul_precision&quot;):
+ 439          torch.set_float32_matmul_precision(&quot;highest&quot;)
+ 440  
+ 441      env: dict[str, Any] = {
+ 442          &quot;measured_at&quot;: datetime.now().isoformat(timespec=&quot;seconds&quot;),
+ 443          &quot;python_version&quot;: sys.version.split()[0],
+ 444          &quot;platform&quot;: platform.platform(),
+ 445          &quot;torch_version&quot;: torch.__version__,
+ 446          &quot;torch_cuda_version&quot;: torch.version.cuda,
+ 447          &quot;cuda_available&quot;: torch.cuda.is_available(),
+ 448          &quot;cpu_threads&quot;: torch.get_num_threads(),
+ 449          &quot;tf32_allowed&quot;: torch.backends.cuda.matmul.allow_tf32,
+ 450      }
+ 451      if env[&quot;cuda_available&quot;]:
+ 452          p = torch.cuda.get_device_properties(0)
+ 453          env[&quot;gpu&quot;] = {
+ 454              &quot;name&quot;: p.name,
+ 455              &quot;compute_capability&quot;: f&quot;{p.major}.{p.minor}&quot;,
+ 456              &quot;vram_gib&quot;: round(p.total_memory / 1024 ** 3, 2),
+ 457              &quot;sm_count&quot;: p.multi_processor_count,
+ 458          }
+ 459          env[&quot;telemetry_at_start&quot;] = nvidia_telemetry()
+ 460      else:
+ 461          env[&quot;gpu&quot;] = None
+ 462          env[&quot;telemetry_at_start&quot;] = nvidia_telemetry()
+ 463  
+ 464      if not WEIGHTS_PATH.exists():
+ 465          raise SystemExit(f&quot;缺少模型权重：{WEIGHTS_PATH}\n请从 {MODEL_URL} 下载（约 64 MiB）&quot;)
+ 466  
+ 467      t0 = time.perf_counter()
+ 468      asset_info = make_test_assets()
+ 469      gt_path = INPUT_DIR / asset_info[&quot;ground_truth&quot;]
+ 470      degraded_path = INPUT_DIR / asset_info[&quot;degraded_input&quot;]
+ 471      gt_t = to_float_tensor(Image.open(gt_path).convert(&quot;RGB&quot;))
+ 472      x_t = to_float_tensor(Image.open(degraded_path).convert(&quot;RGB&quot;))
+ 473      t1 = time.perf_counter()
+ 474      io_sec = round(t1 - t0, 4)
+ 475  
+ 476      # 加载权重（不计入推理耗时）
+ 477      t2 = time.perf_counter()
+ 478      weight_sd = torch.load(WEIGHTS_PATH, map_location=&quot;cpu&quot;, weights_only=True)
+ 479      # 官方权重把真正的 state_dict 放在 params_ema 下
+ 480      if isinstance(weight_sd, dict) and &quot;params_ema&quot; in weight_sd:
+ 481          weight_sd = weight_sd[&quot;params_ema&quot;]
+ 482      elif isinstance(weight_sd, dict) and &quot;params&quot; in weight_sd:
+ 483          weight_sd = weight_sd[&quot;params&quot;]
+ 484      t3 = time.perf_counter()
+ 485      weight_load_sec = round(t3 - t2, 4)
+ 486  
+ 487      model_info = {
+ 488          &quot;name&quot;: &quot;RealESRGAN_x4plus&quot;,
+ 489          &quot;architecture&quot;: &quot;RRDBNet nf=64 nb=23 gc=32 sf=4（与官方结构一致）&quot;,
+ 490          &quot;source_url&quot;: MODEL_URL,
+ 491          &quot;file_size_bytes&quot;: WEIGHTS_PATH.stat().st_size,
+ 492          &quot;sha256&quot;: hashlib.sha256(WEIGHTS_PATH.read_bytes()).hexdigest(),
+ 493          &quot;code_license&quot;: &quot;BSD-3-Clause（Real-ESRGAN 仓库 LICENSE）&quot;,
+ 494          &quot;weights_license_note&quot;: &quot;官方 model_zoo 未对权重单独声明许可，按仓库 LICENSE 理解；商用前请自行确认&quot;,
+ 495          &quot;face_restore&quot;: {
+ 496              &quot;enabled&quot;: False,
+ 497              &quot;reason&quot;: &quot;GFPGAN 的 LICENSE 含 DFDNet CC BY-NC-SA 4.0 与 NVIDIA 非商业条款；Python 3.13/NumPy2 兼容性未验证，本轮默认关闭&quot;,
+ 498          },
+ 499      }
+ 500  
+ 501      print(&quot;=== 环境 ===&quot;)
+ 502      print(json.dumps(env, ensure_ascii=False, indent=2))
+ 503  
+ 504      results: list[dict[str, Any]] = []
+ 505      conditions = [
+ 506          (&quot;cpu_fp32&quot;, torch.device(&quot;cpu&quot;), torch.float32),
+ 507          (&quot;gpu_fp32&quot;, torch.device(&quot;cuda:0&quot;), torch.float32),
+ 508          (&quot;gpu_fp16&quot;, torch.device(&quot;cuda:0&quot;), torch.float16),
+ 509      ]
+ 510      for name, dev, dtype in conditions:
+ 511          if dev.type == &quot;cuda&quot; and not env[&quot;cuda_available&quot;]:
+ 512              results.append({&quot;name&quot;: name, &quot;status&quot;: &quot;skipped&quot;, &quot;error&quot;: &quot;CUDA 不可用&quot;})
+ 513              continue
+ 514          print(f&quot;\n--- 条件 {name} ---&quot;)
+ 515          rec = run_condition(name, dev, dtype, weight_sd, x_t, gt_t, args)
+ 516          results.append(rec)
+ 517          if rec[&quot;status&quot;] == &quot;ok&quot;:
+ 518              print(f&quot;  平均 {rec[&#x27;mean_sec&#x27;]:.4f}s  PSNR {rec[&#x27;psnr_db&#x27;]} dB  SSIM {rec[&#x27;ssim&#x27;]}&quot;)
+ 519  
+ 520      comparison = make_comparison(results, OUTPUT_DIR / &quot;baseline_bicubic.png&quot;, gt_path)
+ 521  
+ 522      payload = {
+ 523          &quot;experiment&quot;: &quot;02_image_enhance&quot;,
+ 524          &quot;measured_at&quot;: env[&quot;measured_at&quot;],
+ 525          &quot;environment&quot;: env,
+ 526          &quot;model&quot;: model_info,
+ 527          &quot;input&quot;: asset_info,
+ 528          &quot;settings&quot;: {
+ 529              &quot;operation&quot;: &quot;4x 超分辨率 + 模糊/压缩/噪声修复&quot;,
+ 530              &quot;tile_requested&quot;: args.tile,
+ 531              &quot;tile_pad&quot;: args.tile_pad,
+ 532              &quot;cpu_warmup&quot;: args.cpu_warmup,
+ 533              &quot;cpu_repeats&quot;: args.cpu_repeats,
+ 534              &quot;gpu_warmup&quot;: args.gpu_warmup,
+ 535              &quot;gpu_repeats&quot;: args.gpu_repeats,
+ 536              &quot;weight_load_sec&quot;: weight_load_sec,
+ 537              &quot;image_io_sec&quot;: io_sec,
+ 538              &quot;core_timing_scope&quot;: {
+ 539                  &quot;includes_model_load&quot;: False,
+ 540                  &quot;includes_file_io&quot;: False,
+ 541                  &quot;includes_host_to_device_transfer&quot;: False,
+ 542                  &quot;gpu_sync_per_repeat&quot;: True,
+ 543              },
+ 544          },
+ 545          &quot;conditions&quot;: results,
+ 546          &quot;comparison_image&quot;: comparison.name,
+ 547          &quot;known_limitations&quot;: [
+ 548              &quot;GFPGAN 人脸修复未启用（许可与兼容性原因）&quot;,
+ 549              &quot;PSNR/SSIM 只衡量与合成 ground truth 的像素/结构相似度，不等于人眼主观感受&quot;,
+ 550              &quot;CPU 与 GPU 的 fp16 条件不都可用，精度差异已在各条件中标注&quot;,
+ 551              &quot;分块推理的 tile 由用户指定；OOM 时才自动减半，不主动探测最优 tile&quot;,
+ 552          ],
+ 553      }
+ 554      json_path = BASE_DIR / &quot;exp02_results.json&quot;
+ 555      json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding=&quot;utf-8&quot;)
+ 556  
+ 557      fields = [&quot;name&quot;, &quot;status&quot;, &quot;device&quot;, &quot;dtype&quot;, &quot;mean_sec&quot;, &quot;std_sec&quot;, &quot;psnr_db&quot;, &quot;ssim&quot;, &quot;vram_peak_mib&quot;, &quot;tile_used&quot;, &quot;oom_retries&quot;, &quot;error&quot;]
+ 558      with (BASE_DIR / &quot;exp02_results.csv&quot;).open(&quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8-sig&quot;) as f:
+ 559          w = csv.DictWriter(f, fieldnames=fields, extrasaction=&quot;ignore&quot;)
+ 560          w.writeheader()
+ 561          for r in results:
+ 562              w.writerow(r)
+ 563  
+ 564      print(f&quot;\n结果：{json_path}&quot;)
+ 565      print(f&quot;对比图：{comparison}&quot;)
+ 566  
+ 567  
+ 568  if __name__ == &quot;__main__&quot;:
+ 569      main()</pre></details><details><summary>exp03_video_encode.py（完整源码，带行号）</summary><pre>   1  #!/usr/bin/env python3
+   2  # -*- coding: utf-8 -*-
+   3  &quot;&quot;&quot;
+   4  实验 03：FFmpeg CPU 软编码 (libx264) vs NVIDIA NVENC 硬件编码
+   5  
+   6  公平性设计：
+   7  - 同一个程序生成的测试源视频；相同分辨率、帧率、时长、像素格式；
+   8  - 相同目标码率（2 Mbps），避免 CRF/CQ 刻度不一致造成的误判；
+   9  - libx264 明确 -threads 6，与 PyTorch 的 CPU 线程数一致；NVENC 本身不支持多线程参数；
+  10  - 每个条件先做 1 次不计时预热，再重复 3 次；
+  11  - 记录墙钟时间、输出体积、PSNR/SSIM、显存/温度/利用率/功耗。
+  12  
+  13  所有数据来自真实运行；失败项如实写入结果。
+  14  &quot;&quot;&quot;
+  15  
+  16  from __future__ import annotations
+  17  
+  18  import argparse
+  19  import csv
+  20  import json
+  21  import platform
+  22  import re
+  23  import shutil
+  24  import statistics
+  25  import subprocess
+  26  import sys
+  27  import threading
+  28  import time
+  29  from datetime import datetime
+  30  from pathlib import Path
+  31  from typing import Any
+  32  
+  33  BASE_DIR = Path(__file__).resolve().parent
+  34  INPUT_DIR = BASE_DIR / &quot;exp03_inputs&quot;
+  35  OUTPUT_DIR = BASE_DIR / &quot;exp03_outputs&quot;
+  36  FFMPEG = shutil.which(&quot;ffmpeg&quot;)
+  37  NVIDIA_SMI = shutil.which(&quot;nvidia-smi&quot;)
+  38  
+  39  FPS = 30
+  40  DURATION_SEC = 8
+  41  WIDTH, HEIGHT = 1280, 720
+  42  
+  43  
+  44  def run(cmd: list[str], timeout: int = 300) -&gt; subprocess.CompletedProcess[str]:
+  45      return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, encoding=&quot;utf-8&quot;, errors=&quot;replace&quot;)
+  46  
+  47  
+  48  def telemetry() -&gt; dict[str, str]:
+  49      if not NVIDIA_SMI:
+  50          return {&quot;temperature_C&quot;: &quot;N/A&quot;, &quot;utilization_percent&quot;: &quot;N/A&quot;, &quot;power_W&quot;: &quot;N/A&quot;}
+  51      try:
+  52          out = run([
+  53              NVIDIA_SMI,
+  54              &quot;--query-gpu=temperature.gpu,utilization.gpu,power.draw,memory.used&quot;,
+  55              &quot;--format=csv,noheader&quot;,
+  56          ], timeout=10).stdout.strip().splitlines()[0]
+  57          parts = [p.strip() for p in out.split(&quot;,&quot;)]
+  58          return {
+  59              &quot;temperature_C&quot;: parts[0],
+  60              &quot;utilization_percent&quot;: parts[1],
+  61              &quot;power_W&quot;: parts[2],
+  62              &quot;memory_used&quot;: parts[3] if len(parts) &gt; 3 else &quot;N/A&quot;,
+  63          }
+  64      except Exception:  # noqa: BLE001
+  65          return {&quot;temperature_C&quot;: &quot;N/A&quot;, &quot;utilization_percent&quot;: &quot;N/A&quot;, &quot;power_W&quot;: &quot;N/A&quot;, &quot;memory_used&quot;: &quot;N/A&quot;}
+  66  
+  67  
+  68  def detect_encoders() -&gt; dict[str, Any]:
+  69      if not FFMPEG:
+  70          return {&quot;available&quot;: False, &quot;reason&quot;: &quot;PATH 中未找到 ffmpeg&quot;, &quot;libx264&quot;: False, &quot;h264_nvenc&quot;: False}
+  71      ver = run([FFMPEG, &quot;-version&quot;]).stdout.splitlines()[0]
+  72      enc = run([FFMPEG, &quot;-hide_banner&quot;, &quot;-encoders&quot;]).stdout
+  73      return {
+  74          &quot;available&quot;: True,
+  75          &quot;ffmpeg_path&quot;: Path(FFMPEG).name if FFMPEG else &quot;N/A&quot;,
+  76          &quot;ffmpeg_version&quot;: ver,
+  77          &quot;libx264&quot;: &quot;libx264&quot; in enc,
+  78          &quot;h264_nvenc&quot;: &quot;h264_nvenc&quot; in enc,
+  79          &quot;hevc_nvenc&quot;: &quot;hevc_nvenc&quot; in enc,
+  80      }
+  81  
+  82  
+  83  def make_source() -&gt; Path:
+  84      INPUT_DIR.mkdir(parents=True, exist_ok=True)
+  85      OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+  86      src = INPUT_DIR / &quot;source_720p30_8s.mp4&quot;
+  87      if src.exists():
+  88          return src
+  89      # 程序生成的动态测试图，非私人素材；crf 0 近似无损，作为比较基准
+  90      cmd = [
+  91          FFMPEG, &quot;-y&quot;, &quot;-hide_banner&quot;, &quot;-loglevel&quot;, &quot;error&quot;,
+  92          &quot;-f&quot;, &quot;lavfi&quot;, &quot;-i&quot;, f&quot;testsrc2=size={WIDTH}x{HEIGHT}:rate={FPS}&quot;,
+  93          &quot;-t&quot;, str(DURATION_SEC),
+  94          &quot;-c:v&quot;, &quot;libx264&quot;, &quot;-qp&quot;, &quot;0&quot;, &quot;-pix_fmt&quot;, &quot;yuv420p&quot;,
+  95          &quot;-threads&quot;, &quot;6&quot;, str(src),
+  96      ]
+  97      r = run(cmd)
+  98      if r.returncode != 0:
+  99          raise RuntimeError(f&quot;生成测试视频失败：{r.stderr[-1500:]}&quot;)
+ 100      return src
+ 101  
+ 102  
+ 103  def encoder_cmd(encoder: str, src: Path, out: Path, height: int | None, threads: int) -&gt; list[str]:
+ 104      cmd = [
+ 105          FFMPEG, &quot;-y&quot;, &quot;-hide_banner&quot;, &quot;-loglevel&quot;, &quot;error&quot;,
+ 106          &quot;-i&quot;, str(src),
+ 107      ]
+ 108      if height and height &lt; HEIGHT:
+ 109          cmd += [&quot;-vf&quot;, f&quot;scale=-2:{height}&quot;]
+ 110      cmd += [&quot;-an&quot;, &quot;-t&quot;, str(DURATION_SEC), &quot;-pix_fmt&quot;, &quot;yuv420p&quot;]
+ 111      if encoder == &quot;libx264&quot;:
+ 112          cmd += [&quot;-c:v&quot;, &quot;libx264&quot;, &quot;-preset&quot;, &quot;medium&quot;, &quot;-b:v&quot;, &quot;2M&quot;, &quot;-threads&quot;, str(threads)]
+ 113      elif encoder == &quot;h264_nvenc&quot;:
+ 114          # NVENC 不接受 -threads（Threading capabilities: none）
+ 115          cmd += [&quot;-c:v&quot;, &quot;h264_nvenc&quot;, &quot;-preset&quot;, &quot;p4&quot;, &quot;-b:v&quot;, &quot;2M&quot;]
+ 116      else:
+ 117          raise ValueError(encoder)
+ 118      cmd.append(str(out))
+ 119      return cmd
+ 120  
+ 121  
+ 122  def quality(out: Path, ref: Path, height: int | None = None) -&gt; dict[str, str | float]:
+ 123      &quot;&quot;&quot;用 ffmpeg 自带 psnr/ssim 滤镜比较解码后的输出与参考源。&quot;&quot;&quot;
+ 124      result: dict[str, str | float] = {&quot;psnr_db&quot;: &quot;N/A&quot;, &quot;ssim&quot;: &quot;N/A&quot;}
+ 125      ref_chain = f&quot;[1:v]scale=-2:{height}[ref]&quot; if height else &quot;[1:v]null[ref]&quot;
+ 126      for filt, key, pattern in [
+ 127          (&quot;psnr&quot;, &quot;psnr_db&quot;, r&quot;average:([0-9.]+|inf)&quot;),
+ 128          (&quot;ssim&quot;, &quot;ssim&quot;, r&quot;All:([0-9.]+)&quot;),
+ 129      ]:
+ 130          try:
+ 131              r = run([
+ 132                  FFMPEG, &quot;-hide_banner&quot;, &quot;-i&quot;, str(out), &quot;-i&quot;, str(ref),
+ 133                  &quot;-filter_complex&quot;, f&quot;{ref_chain};[0:v][ref]{filt}&quot;, &quot;-an&quot;, &quot;-f&quot;, &quot;null&quot;, &quot;-&quot;,
+ 134              ], timeout=300)
+ 135              matches = re.findall(pattern, r.stderr)
+ 136              if matches:
+ 137                  val = matches[-1]
+ 138                  result[key] = float(&quot;inf&quot;) if val == &quot;inf&quot; else round(float(val), 4)
+ 139          except Exception as exc:  # noqa: BLE001
+ 140              result[key] = f&quot;N/A ({type(exc).__name__})&quot;
+ 141      return result
+ 142  
+ 143  
+ 144  def run_condition(
+ 145      name: str, encoder: str, src: Path, height: int | None, threads: int, repeats: int, warmup: int
+ 146  ) -&gt; dict[str, Any]:
+ 147      out = OUTPUT_DIR / f&quot;{name}.mp4&quot;
+ 148      rec: dict[str, Any] = {
+ 149          &quot;name&quot;: name,
+ 150          &quot;encoder&quot;: encoder,
+ 151          &quot;target_bitrate&quot;: &quot;2 Mbps&quot;,
+ 152          &quot;resolution&quot;: f&quot;{WIDTH}x{HEIGHT}&quot; if not height else f&quot;scaled to {height}p&quot;,
+ 153          &quot;pixel_format&quot;: &quot;yuv420p&quot;,
+ 154          &quot;threads_arg&quot;: threads if encoder == &quot;libx264&quot; else &quot;N/A (NVENC 无线程参数)&quot;,
+ 155          &quot;status&quot;: &quot;ok&quot;,
+ 156          &quot;error&quot;: None,
+ 157      }
+ 158  
+ 159      # 预热：用相同命令编码到临时文件，不计时
+ 160      warm_path = OUTPUT_DIR / f&quot;_warmup_{name}.mp4&quot;
+ 161      wr = run(encoder_cmd(encoder, src, warm_path, height, threads))
+ 162      if wr.returncode != 0:
+ 163          rec[&quot;status&quot;] = &quot;failed&quot;
+ 164          rec[&quot;error&quot;] = wr.stderr[-1200:]
+ 165          return rec
+ 166      warm_path.unlink(missing_ok=True)
+ 167  
+ 168      telemetry_samples: list[dict[str, str]] = []
+ 169      stop = threading.Event()
+ 170  
+ 171      def sampler() -&gt; None:
+ 172          while not stop.is_set():
+ 173              telemetry_samples.append(telemetry())
+ 174              stop.wait(0.25)
+ 175  
+ 176      th = threading.Thread(target=sampler, daemon=True)
+ 177      th.start()
+ 178      times = []
+ 179      try:
+ 180          for _ in range(repeats):
+ 181              t0 = time.perf_counter()
+ 182              r = run(encoder_cmd(encoder, src, out, height, threads))
+ 183              t1 = time.perf_counter()
+ 184              if r.returncode != 0:
+ 185                  rec[&quot;status&quot;] = &quot;failed&quot;
+ 186                  rec[&quot;error&quot;] = r.stderr[-1200:]
+ 187                  break
+ 188              times.append(t1 - t0)
+ 189      finally:
+ 190          stop.set()
+ 191          th.join(timeout=2)
+ 192  
+ 193      if rec[&quot;status&quot;] == &quot;ok&quot;:
+ 194          rec[&quot;warmup&quot;] = warmup
+ 195          rec[&quot;repeats&quot;] = repeats
+ 196          rec[&quot;times_sec&quot;] = [round(t, 4) for t in times]
+ 197          rec[&quot;mean_sec&quot;] = round(statistics.mean(times), 4)
+ 198          rec[&quot;std_sec&quot;] = round(statistics.pstdev(times), 4)
+ 199          rec[&quot;output_bytes&quot;] = out.stat().st_size
+ 200          rec[&quot;output_mib&quot;] = round(out.stat().st_size / 1024 ** 2, 2)
+ 201          rec[&quot;quality_vs_source&quot;] = quality(out, src, height)
+ 202          rec[&quot;telemetry_peak&quot;] = {
+ 203              k: max((s[k] for s in telemetry_samples if s[k] not in (&quot;N/A&quot;, &quot;N/A &quot;)), default=&quot;N/A&quot;)
+ 204              for k in [&quot;temperature_C&quot;, &quot;utilization_percent&quot;, &quot;power_W&quot;, &quot;memory_used&quot;]
+ 205          }
+ 206          rec[&quot;timing_scope&quot;] = &quot;包含 ffmpeg 进程启动、编码和文件写入；不含测量画质的时间&quot;
+ 207      return rec
+ 208  
+ 209  
+ 210  def main() -&gt; None:
+ 211      parser = argparse.ArgumentParser(description=&quot;实验 03：CPU x264 vs NVIDIA NVENC&quot;)
+ 212      parser.add_argument(&quot;--repeats&quot;, type=int, default=3)
+ 213      parser.add_argument(&quot;--warmup&quot;, type=int, default=1)
+ 214      parser.add_argument(&quot;--threads&quot;, type=int, default=6)
+ 215      args = parser.parse_args()
+ 216  
+ 217      encoders = detect_encoders()
+ 218      print(&quot;=== FFmpeg 编码器检测 ===&quot;)
+ 219      print(json.dumps(encoders, ensure_ascii=False, indent=2))
+ 220      if not encoders[&quot;available&quot;]:
+ 221          raise SystemExit(&quot;FFmpeg 不可用，实验 03 无法运行&quot;)
+ 222  
+ 223      src = make_source()
+ 224      env = {
+ 225          &quot;measured_at&quot;: datetime.now().isoformat(timespec=&quot;seconds&quot;),
+ 226          &quot;python_version&quot;: sys.version.split()[0],
+ 227          &quot;platform&quot;: platform.platform(),
+ 228          &quot;source_video&quot;: {
+ 229              &quot;file&quot;: src.name,
+ 230              &quot;bytes&quot;: src.stat().st_size,
+ 231              &quot;resolution&quot;: f&quot;{WIDTH}x{HEIGHT}&quot;,
+ 232              &quot;fps&quot;: FPS,
+ 233              &quot;duration_sec&quot;: DURATION_SEC,
+ 234              &quot;generator&quot;: &quot;ffmpeg lavfi testsrc2（程序生成，非私人素材）&quot;,
+ 235          },
+ 236          &quot;gpu&quot;: telemetry(),
+ 237      }
+ 238  
+ 239      conditions: list[dict[str, Any]] = []
+ 240      plan = [
+ 241          (&quot;cpu_x264_720p&quot;, &quot;libx264&quot;, None),
+ 242          (&quot;gpu_nvenc_720p&quot;, &quot;h264_nvenc&quot;, None),
+ 243          (&quot;cpu_x264_360p&quot;, &quot;libx264&quot;, 360),
+ 244          (&quot;gpu_nvenc_360p&quot;, &quot;h264_nvenc&quot;, 360),
+ 245      ]
+ 246      for name, enc, height in plan:
+ 247          if not encoders.get(enc, False):
+ 248              conditions.append({&quot;name&quot;: name, &quot;status&quot;: &quot;skipped&quot;, &quot;error&quot;: f&quot;编码器 {enc} 不可用&quot;})
+ 249              continue
+ 250          print(f&quot;\n--- {name} ---&quot;)
+ 251          rec = run_condition(name, enc, src, height, args.threads, args.repeats, args.warmup)
+ 252          conditions.append(rec)
+ 253          if rec[&quot;status&quot;] == &quot;ok&quot;:
+ 254              print(f&quot;  平均 {rec[&#x27;mean_sec&#x27;]:.3f}s  体积 {rec[&#x27;output_mib&#x27;]} MiB  PSNR {rec[&#x27;quality_vs_source&#x27;][&#x27;psnr_db&#x27;]}&quot;)
+ 255          else:
+ 256              print(f&quot;  失败：{str(rec[&#x27;error&#x27;])[:300]}&quot;)
+ 257  
+ 258      payload = {
+ 259          &quot;experiment&quot;: &quot;03_video_encode&quot;,
+ 260          &quot;environment&quot;: env,
+ 261          &quot;encoder_detection&quot;: encoders,
+ 262          &quot;settings&quot;: {
+ 263              &quot;warmup&quot;: args.warmup,
+ 264              &quot;repeats&quot;: args.repeats,
+ 265              &quot;cpu_threads&quot;: args.threads,
+ 266              &quot;target_bitrate&quot;: &quot;2 Mbps&quot;,
+ 267              &quot;fairness_note&quot;: &quot;CRF 与 CQ 刻度不可直接比较，因此统一使用固定码率 2 Mbps&quot;,
+ 268          },
+ 269          &quot;conditions&quot;: conditions,
+ 270          &quot;known_limitations&quot;: [
+ 271              &quot;NVENC 与 x264 的画质/体积受各自实现影响，固定码率只保证条件一致，不保证画质完全相同&quot;,
+ 272              &quot;测试源为合成图案，不能代表真实影视内容的压缩特性&quot;,
+ 273              &quot;功耗/温度为 nvidia-smi 采样值，采样间隔 0.25s，非专业功耗计&quot;,
+ 274          ],
+ 275      }
+ 276      out_json = BASE_DIR / &quot;exp03_results.json&quot;
+ 277      out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding=&quot;utf-8&quot;)
+ 278      with (BASE_DIR / &quot;exp03_results.csv&quot;).open(&quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8-sig&quot;) as f:
+ 279          fields = [&quot;name&quot;, &quot;encoder&quot;, &quot;status&quot;, &quot;mean_sec&quot;, &quot;std_sec&quot;, &quot;output_mib&quot;, &quot;resolution&quot;, &quot;error&quot;]
+ 280          w = csv.DictWriter(f, fieldnames=fields, extrasaction=&quot;ignore&quot;)
+ 281          w.writeheader()
+ 282          for r in conditions:
+ 283              w.writerow(r)
+ 284      print(f&quot;\n结果：{out_json}&quot;)
+ 285  
+ 286  
+ 287  if __name__ == &quot;__main__&quot;:
+ 288      main()</pre></details><details><summary>exp04_speech_to_text.py（完整源码，带行号）</summary><pre>   1  #!/usr/bin/env python3
+   2  # -*- coding: utf-8 -*-
+   3  &quot;&quot;&quot;
+   4  实验 04：Whisper tiny 语音转文字 / 视频字幕 CPU vs GPU
+   5  
+   6  - 测试音频由 edge-tts 在本机生成（非私人语音），参考文本已知，可计算字错误率 CER；
+   7  - 同时演示从视频抽音频 -&gt; 转写 -&gt; 导出 SRT 字幕；
+   8  - 模型加载、音频解码与推理计时分离；GPU 每次同步；记录显存峰值与温度/功耗；
+   9  - 所有数据来自真实运行，不伪造识别结果。
+  10  
+  11  运行：
+  12      .venv/Scripts/python.exe exp04_speech_to_text.py
+  13  &quot;&quot;&quot;
+  14  
+  15  from __future__ import annotations
+  16  
+  17  import csv
+  18  import hashlib
+  19  import json
+  20  import platform
+  21  import re
+  22  import shutil
+  23  import statistics
+  24  import subprocess
+  25  import sys
+  26  import threading
+  27  import time
+  28  from datetime import datetime
+  29  from pathlib import Path
+  30  from typing import Any
+  31  
+  32  import numpy as np
+  33  import torch
+  34  import whisper
+  35  
+  36  BASE_DIR = Path(__file__).resolve().parent
+  37  INPUT_DIR = BASE_DIR / &quot;exp04_inputs&quot;
+  38  OUTPUT_DIR = BASE_DIR / &quot;exp04_outputs&quot;
+  39  AUDIO = INPUT_DIR / &quot;speech_zh.mp3&quot;
+  40  VIDEO = INPUT_DIR / &quot;test_video_with_audio.mp4&quot;
+  41  FFMPEG = shutil.which(&quot;ffmpeg&quot;)
+  42  NVIDIA_SMI = shutil.which(&quot;nvidia-smi&quot;)
+  43  REFERENCE = &quot;这是一段本地生成的中文测试语音。GPU 实验室正在测试语音识别速度。今天是十二月九日，星期三。&quot;
+  44  MODEL_NAME = &quot;tiny&quot;
+  45  # 直接从已安装 whisper 的官方模型表读取 URL，避免手抄哈希出错
+  46  MODEL_URL = getattr(whisper, &quot;_MODELS&quot;, {}).get(
+  47      MODEL_NAME,
+  48      &quot;N/A (未从 whisper._MODELS 读到)&quot;,
+  49  )
+  50  
+  51  
+  52  def telemetry() -&gt; dict[str, str]:
+  53      if not NVIDIA_SMI:
+  54          return {&quot;temperature_C&quot;: &quot;N/A&quot;, &quot;utilization_percent&quot;: &quot;N/A&quot;, &quot;power_W&quot;: &quot;N/A&quot;}
+  55      try:
+  56          r = subprocess.run(
+  57              [NVIDIA_SMI, &quot;--query-gpu=temperature.gpu,utilization.gpu,power.draw&quot;, &quot;--format=csv,noheader,nounits&quot;],
+  58              capture_output=True, text=True, timeout=10,
+  59          )
+  60          parts = r.stdout.strip().splitlines()[0].split(&quot;,&quot;)
+  61          return {&quot;temperature_C&quot;: parts[0].strip(), &quot;utilization_percent&quot;: parts[1].strip(), &quot;power_W&quot;: parts[2].strip()}
+  62      except Exception:  # noqa: BLE001
+  63          return {&quot;temperature_C&quot;: &quot;N/A&quot;, &quot;utilization_percent&quot;: &quot;N/A&quot;, &quot;power_W&quot;: &quot;N/A&quot;}
+  64  
+  65  
+  66  def make_video() -&gt; Path | None:
+  67      &quot;&quot;&quot;把测试音频与视频画面合成为带音轨的视频，用于字幕演示。&quot;&quot;&quot;
+  68      src_video = BASE_DIR / &quot;exp03_inputs&quot; / &quot;source_720p30_8s.mp4&quot;
+  69      if not FFMPEG or not src_video.exists() or not AUDIO.exists():
+  70          return None
+  71      if VIDEO.exists():
+  72          return VIDEO
+  73      r = subprocess.run([
+  74          FFMPEG, &quot;-y&quot;, &quot;-hide_banner&quot;, &quot;-loglevel&quot;, &quot;error&quot;,
+  75          &quot;-i&quot;, str(src_video), &quot;-i&quot;, str(AUDIO),
+  76          &quot;-c:v&quot;, &quot;copy&quot;, &quot;-c:a&quot;, &quot;aac&quot;, &quot;-shortest&quot;, str(VIDEO),
+  77      ], capture_output=True, text=True, timeout=300)
+  78      return VIDEO if r.returncode == 0 else None
+  79  
+  80  
+  81  def extract_audio(video: Path) -&gt; Path | None:
+  82      out = INPUT_DIR / &quot;extracted_from_video.wav&quot;
+  83      r = subprocess.run([
+  84          FFMPEG, &quot;-y&quot;, &quot;-hide_banner&quot;, &quot;-loglevel&quot;, &quot;error&quot;,
+  85          &quot;-i&quot;, str(video), &quot;-vn&quot;, &quot;-ac&quot;, &quot;1&quot;, &quot;-ar&quot;, &quot;16000&quot;, &quot;-c:a&quot;, &quot;pcm_s16le&quot;, str(out),
+  86      ], capture_output=True, text=True, timeout=300)
+  87      return out if r.returncode == 0 else None
+  88  
+  89  
+  90  def cer(a: str, b: str) -&gt; float:
+  91      &quot;&quot;&quot;字符错误率：Levenshtein 编辑距离 / 参考文本长度。&quot;&quot;&quot;
+  92      m, n = len(a), len(b)
+  93      prev = list(range(n + 1))
+  94      for i in range(1, m + 1):
+  95          cur = [i] + [0] * n
+  96          for j in range(1, n + 1):
+  97              cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] != b[j - 1]))
+  98          prev = cur
+  99      return round(prev[n] / max(1, len(a)), 4)
+ 100  
+ 101  
+ 102  def normalize(s: str) -&gt; str:
+ 103      return re.sub(r&quot;[\s，。！？,.!?]&quot;, &quot;&quot;, s)
+ 104  
+ 105  
+ 106  def write_srt(segments: list[dict[str, Any]], path: Path) -&gt; None:
+ 107      def ts(t: float) -&gt; str:
+ 108          h = int(t // 3600)
+ 109          m = int((t % 3600) // 60)
+ 110          s = t % 60
+ 111          return f&quot;{h:02d}:{m:02d}:{s:06.3f}&quot;.replace(&quot;.&quot;, &quot;,&quot;)
+ 112  
+ 113      lines = []
+ 114      for i, seg in enumerate(segments, 1):
+ 115          lines.append(str(i))
+ 116          lines.append(f&quot;{ts(seg[&#x27;start&#x27;])} --&gt; {ts(seg[&#x27;end&#x27;])}&quot;)
+ 117          lines.append(seg[&quot;text&quot;].strip())
+ 118          lines.append(&quot;&quot;)
+ 119      path.write_text(&quot;\n&quot;.join(lines), encoding=&quot;utf-8&quot;)
+ 120  
+ 121  
+ 122  def run_condition(
+ 123      name: str, device: str, model: Any, audio: np.ndarray, repeats: int, warmup: int
+ 124  ) -&gt; dict[str, Any]:
+ 125      rec: dict[str, Any] = {
+ 126          &quot;name&quot;: name,
+ 127          &quot;device&quot;: device,
+ 128          &quot;status&quot;: &quot;ok&quot;,
+ 129          &quot;error&quot;: None,
+ 130          &quot;language&quot;: &quot;zh&quot;,
+ 131          &quot;temperature&quot;: 0.0,
+ 132      }
+ 133      try:
+ 134          dev = torch.device(device)
+ 135          # warmup 不计入正式时间
+ 136          for _ in range(warmup):
+ 137              model.transcribe(audio, language=&quot;zh&quot;, fp16=(device == &quot;cuda&quot;))
+ 138          if device == &quot;cuda&quot;:
+ 139              torch.cuda.synchronize()
+ 140              torch.cuda.reset_peak_memory_stats()
+ 141              torch.cuda.empty_cache()
+ 142  
+ 143          samples: list[dict[str, str]] = []
+ 144          stop = threading.Event()
+ 145  
+ 146          def sampler() -&gt; None:
+ 147              while not stop.is_set():
+ 148                  samples.append(telemetry())
+ 149                  stop.wait(0.25)
+ 150  
+ 151          th = threading.Thread(target=sampler, daemon=True)
+ 152          th.start()
+ 153          times, result = [], None
+ 154          try:
+ 155              for _ in range(repeats):
+ 156                  if device == &quot;cuda&quot;:
+ 157                      torch.cuda.synchronize()
+ 158                  t0 = time.perf_counter()
+ 159                  result = model.transcribe(audio, language=&quot;zh&quot;, fp16=(device == &quot;cuda&quot;))
+ 160                  if device == &quot;cuda&quot;:
+ 161                      torch.cuda.synchronize()
+ 162                  t1 = time.perf_counter()
+ 163                  times.append(t1 - t0)
+ 164          finally:
+ 165              stop.set()
+ 166              th.join(timeout=2)
+ 167  
+ 168          rec[&quot;warmup&quot;] = warmup
+ 169          rec[&quot;repeats&quot;] = repeats
+ 170          rec[&quot;times_sec&quot;] = [round(t, 4) for t in times]
+ 171          rec[&quot;mean_sec&quot;] = round(statistics.mean(times), 4)
+ 172          rec[&quot;std_sec&quot;] = round(statistics.pstdev(times), 4)
+ 173          rec[&quot;transcript&quot;] = result[&quot;text&quot;].strip()
+ 174          rec[&quot;cer&quot;] = cer(normalize(REFERENCE), normalize(rec[&quot;transcript&quot;]))
+ 175          rec[&quot;segment_count&quot;] = len(result[&quot;segments&quot;])
+ 176          txt_path = OUTPUT_DIR / f&quot;transcript_{name}.txt&quot;
+ 177          txt_path.write_text(rec[&quot;transcript&quot;], encoding=&quot;utf-8&quot;)
+ 178          srt_path = OUTPUT_DIR / f&quot;subtitle_{name}.srt&quot;
+ 179          write_srt(result[&quot;segments&quot;], srt_path)
+ 180          rec[&quot;output_txt&quot;] = txt_path.name
+ 181          rec[&quot;output_srt&quot;] = srt_path.name
+ 182          if device == &quot;cuda&quot;:
+ 183              rec[&quot;vram_peak_mib&quot;] = round(torch.cuda.max_memory_allocated() / 1024 ** 2, 2)
+ 184              rec[&quot;vram_reserved_mib&quot;] = round(torch.cuda.memory_reserved() / 1024 ** 2, 2)
+ 185          else:
+ 186              rec[&quot;vram_peak_mib&quot;] = &quot;N/A&quot;
+ 187              rec[&quot;vram_reserved_mib&quot;] = &quot;N/A&quot;
+ 188          rec[&quot;telemetry_peak&quot;] = {
+ 189              k: max((s[k] for s in samples if s[k] != &quot;N/A&quot;), default=&quot;N/A&quot;)
+ 190              for k in [&quot;temperature_C&quot;, &quot;utilization_percent&quot;, &quot;power_W&quot;]
+ 191          }
+ 192          rec[&quot;timing_scope&quot;] = &quot;仅 transcribe 推理；不含模型加载与音频解码&quot;
+ 193      except Exception as exc:  # noqa: BLE001
+ 194          rec[&quot;status&quot;] = &quot;failed&quot;
+ 195          rec[&quot;error&quot;] = f&quot;{type(exc).__name__}: {exc}&quot;
+ 196      return rec
+ 197  
+ 198  
+ 199  def main() -&gt; None:
+ 200      if not AUDIO.exists():
+ 201          raise SystemExit(&quot;缺少测试音频，请先生成 exp04_inputs/speech_zh.mp3&quot;)
+ 202  
+ 203      t_load0 = time.perf_counter()
+ 204      model = whisper.load_model(MODEL_NAME)
+ 205      t_load1 = time.perf_counter()
+ 206      model_load_sec = round(t_load1 - t_load0, 4)
+ 207  
+ 208      cache_candidates = list((Path.home() / &quot;.cache&quot; / &quot;whisper&quot;).glob(f&quot;{MODEL_NAME}*.pt&quot;))
+ 209      weight_path = cache_candidates[0] if cache_candidates else None
+ 210      model_info = {
+ 211          &quot;name&quot;: MODEL_NAME,
+ 212          &quot;source_url&quot;: MODEL_URL,
+ 213          &quot;license&quot;: &quot;MIT（openai-whisper 代码）；权重为 OpenAI 发布的公开模型&quot;,
+ 214          &quot;cache_file&quot;: f&quot;~/.cache/whisper/{weight_path.name}&quot; if weight_path else &quot;N/A&quot;,
+ 215          &quot;file_size_bytes&quot;: weight_path.stat().st_size if weight_path else &quot;N/A&quot;,
+ 216          &quot;sha256&quot;: hashlib.sha256(weight_path.read_bytes()).hexdigest() if weight_path else &quot;N/A&quot;,
+ 217          &quot;load_sec&quot;: model_load_sec,
+ 218      }
+ 219  
+ 220      t_dec0 = time.perf_counter()
+ 221      audio = whisper.audio.load_audio(str(AUDIO))
+ 222      t_dec1 = time.perf_counter()
+ 223      audio_decode_sec = round(t_dec1 - t_dec0, 4)
+ 224  
+ 225      video = make_video()
+ 226      extracted = extract_audio(video) if video else None
+ 227  
+ 228      env = {
+ 229          &quot;measured_at&quot;: datetime.now().isoformat(timespec=&quot;seconds&quot;),
+ 230          &quot;python_version&quot;: sys.version.split()[0],
+ 231          &quot;platform&quot;: platform.platform(),
+ 232          &quot;torch_version&quot;: torch.__version__,
+ 233          &quot;cuda_available&quot;: torch.cuda.is_available(),
+ 234          &quot;cpu_threads&quot;: torch.get_num_threads(),
+ 235          &quot;audio&quot;: {
+ 236              &quot;file&quot;: AUDIO.name,
+ 237              &quot;bytes&quot;: AUDIO.stat().st_size,
+ 238              &quot;duration_sec&quot;: round(len(audio) / 16000, 3),
+ 239              &quot;sample_rate&quot;: 16000,
+ 240              &quot;source&quot;: &quot;edge-tts zh-CN-XiaoxiaoNeural（程序生成，非私人语音）&quot;,
+ 241          },
+ 242          &quot;reference_text&quot;: REFERENCE,
+ 243      }
+ 244  
+ 245      print(&quot;=== 环境 ===&quot;)
+ 246      print(json.dumps(env, ensure_ascii=False, indent=2))
+ 247      print(f&quot;模型 {MODEL_NAME} 加载耗时 {model_load_sec}s&quot;)
+ 248  
+ 249      results = []
+ 250      conditions = [(&quot;cpu&quot;, &quot;cpu&quot;), (&quot;gpu&quot;, &quot;cuda&quot;)]
+ 251      for name, device in conditions:
+ 252          if device == &quot;cuda&quot; and not env[&quot;cuda_available&quot;]:
+ 253              results.append({&quot;name&quot;: name, &quot;status&quot;: &quot;skipped&quot;, &quot;error&quot;: &quot;CUDA 不可用&quot;})
+ 254              continue
+ 255          print(f&quot;\n--- {name} ---&quot;)
+ 256          rec = run_condition(name, device, model, audio, repeats=3, warmup=1)
+ 257          results.append(rec)
+ 258          if rec[&quot;status&quot;] == &quot;ok&quot;:
+ 259              print(f&quot;  平均 {rec[&#x27;mean_sec&#x27;]:.3f}s  CER {rec[&#x27;cer&#x27;]}  文本：{rec[&#x27;transcript&#x27;][:80]}&quot;)
+ 260          else:
+ 261              print(f&quot;  失败：{rec[&#x27;error&#x27;]}&quot;)
+ 262  
+ 263      payload = {
+ 264          &quot;experiment&quot;: &quot;04_speech_to_text&quot;,
+ 265          &quot;environment&quot;: env,
+ 266          &quot;model&quot;: model_info,
+ 267          &quot;settings&quot;: {
+ 268              &quot;audio_decode_sec&quot;: audio_decode_sec,
+ 269              &quot;warmup&quot;: 1,
+ 270              &quot;repeats&quot;: 3,
+ 271              &quot;language&quot;: &quot;zh&quot;,
+ 272              &quot;video_demo&quot;: video.name if video else None,
+ 273              &quot;audio_extracted_from_video&quot;: extracted.name if extracted else None,
+ 274          },
+ 275          &quot;conditions&quot;: results,
+ 276          &quot;known_limitations&quot;: [
+ 277              &quot;tiny 模型准确率有限，CER 仅反映与合成参考文本的差异，不代表真实场景表现&quot;,
+ 278              &quot;fp16 仅在 CUDA 条件启用；CPU 条件使用 fp32&quot;,
+ 279              &quot;GPU 温度/功耗为 nvidia-smi 采样值，非专业功耗计&quot;,
+ 280          ],
+ 281      }
+ 282      out_json = BASE_DIR / &quot;exp04_results.json&quot;
+ 283      out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding=&quot;utf-8&quot;)
+ 284      with (BASE_DIR / &quot;exp04_results.csv&quot;).open(&quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8-sig&quot;) as f:
+ 285          w = csv.DictWriter(f, fieldnames=[&quot;name&quot;, &quot;status&quot;, &quot;device&quot;, &quot;mean_sec&quot;, &quot;std_sec&quot;, &quot;cer&quot;, &quot;vram_peak_mib&quot;, &quot;error&quot;], extrasaction=&quot;ignore&quot;)
+ 286          w.writeheader()
+ 287          for r in results:
+ 288              w.writerow(r)
+ 289      print(f&quot;\n结果：{out_json}&quot;)
+ 290  
+ 291  
+ 292  if __name__ == &quot;__main__&quot;:
+ 293      main()</pre></details>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+﻿name,status,device,dtype,mean_sec,std_sec,psnr_db,ssim,vram_peak_mib,tile_used,oom_retries,error
+cpu_fp32,ok,cpu,float32,29.19042,2.23168,22.854,0.88061,N/A (CPU 无显存),0,0,
+gpu_fp32,ok,cuda,float32,0.64684,0.00237,22.854,0.88061,668.96,0,0,
+gpu_fp16,completed_with_invalid_output,cuda,float16,2.64461,0.00242,N/A,N/A,590.44,0,0,输出含 NaN/Inf（fp16 数值溢出），画质指标记为 N/A

@@ -1,0 +1,3 @@
+# 实验 12 MNIST 训练：需要 torchvision 与 torch 同版本
+-r torch-cu130.txt
+torchvision==0.29.1

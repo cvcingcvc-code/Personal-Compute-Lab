@@ -1,0 +1,104 @@
+{
+  "experiment": "04_speech_to_text",
+  "environment": {
+    "measured_at": "2026-12-09T21:32:14",
+    "python_version": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cpu_threads": 6,
+    "audio": {
+      "file": "speech_zh.mp3",
+      "bytes": 61632,
+      "duration_sec": 10.272,
+      "sample_rate": 16000,
+      "source": "edge-tts zh-CN-XiaoxiaoNeural（程序生成，非私人语音）"
+    },
+    "reference_text": "这是一段本地生成的中文测试语音。GPU 实验室正在测试语音识别速度。今天是十二月九日，星期三。"
+  },
+  "model": {
+    "name": "tiny",
+    "source_url": "https://openaipublic.azureedge.net/main/whisper/models/65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9/tiny.pt",
+    "license": "MIT（openai-whisper 代码）；权重为 OpenAI 发布的公开模型",
+    "cache_file": "~/.cache/whisper/tiny.pt",
+    "file_size_bytes": 75572083,
+    "sha256": "65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9",
+    "load_sec": 22.3116,
+    "load_sec_note": "首次运行包含 72.1 MiB 模型下载时间（约 19s），非纯加载耗时"
+  },
+  "settings": {
+    "audio_decode_sec": 0.2037,
+    "warmup": 1,
+    "repeats": 3,
+    "language": "zh",
+    "video_demo": "test_video_with_audio.mp4",
+    "audio_extracted_from_video": "extracted_from_video.wav"
+  },
+  "conditions": [
+    {
+      "name": "cpu",
+      "device": "cpu",
+      "status": "ok",
+      "error": null,
+      "language": "zh",
+      "temperature": 0.0,
+      "warmup": 1,
+      "repeats": 3,
+      "times_sec": [
+        0.5752,
+        0.6811,
+        0.536
+      ],
+      "mean_sec": 0.5975,
+      "std_sec": 0.0613,
+      "transcript": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日 星期三",
+      "cer": 0.3333,
+      "segment_count": 3,
+      "output_txt": "transcript_cpu.txt",
+      "output_srt": "subtitle_cpu.srt",
+      "vram_peak_mib": "N/A",
+      "vram_reserved_mib": "N/A",
+      "telemetry_peak": {
+        "temperature_C": "72",
+        "utilization_percent": "7",
+        "power_W": "30.97"
+      },
+      "timing_scope": "仅 transcribe 推理；不含模型加载与音频解码"
+    },
+    {
+      "name": "gpu",
+      "device": "cuda",
+      "status": "ok",
+      "error": null,
+      "language": "zh",
+      "temperature": 0.0,
+      "warmup": 1,
+      "repeats": 3,
+      "times_sec": [
+        0.7753,
+        0.8201,
+        0.8098
+      ],
+      "mean_sec": 0.8017,
+      "std_sec": 0.0192,
+      "transcript": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日 星期三",
+      "cer": 0.3333,
+      "segment_count": 3,
+      "output_txt": "transcript_gpu.txt",
+      "output_srt": "subtitle_gpu.srt",
+      "vram_peak_mib": 204.33,
+      "vram_reserved_mib": 240.0,
+      "telemetry_peak": {
+        "temperature_C": "75",
+        "utilization_percent": "37",
+        "power_W": "43.77"
+      },
+      "timing_scope": "仅 transcribe 推理；不含模型加载与音频解码"
+    }
+  ],
+  "known_limitations": [
+    "tiny 模型准确率有限，CER 仅反映与合成参考文本的差异，不代表真实场景表现",
+    "fp16 仅在 CUDA 条件启用；CPU 条件使用 fp32",
+    "GPU 温度/功耗为 nvidia-smi 采样值，非专业功耗计"
+  ]
+}

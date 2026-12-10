@@ -1,0 +1,556 @@
+{
+  "experiment": "R3 Whisper 多模型多长度耗时拆分",
+  "measured_at": "2026-12-09T22:51:45",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "whisper_version": "20250625",
+  "settings": {
+    "lengths_sec": [
+      8,
+      24,
+      48
+    ],
+    "models": [
+      "tiny",
+      "base"
+    ],
+    "repeats": 2,
+    "warmup": 1,
+    "language": "zh",
+    "task": "transcribe",
+    "beam_size": 1,
+    "note": "Whisper 固定按 30 秒窗口处理，短音频会补零"
+  },
+  "results": [
+    {
+      "model": "tiny",
+      "audio_sec": 8,
+      "audio_file": "speech_zh_8s.wav",
+      "audio_bytes": 256078,
+      "decoded_samples": 128000,
+      "windows_30s": 1,
+      "decode_sec": 0.0922,
+      "mel_sec": 0.01,
+      "cpu": {
+        "available": true,
+        "model_move_sec": 0.0019,
+        "transfer_mel_sec": 0.0,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 194.442,
+          "median_ms": 193.9046,
+          "min_ms": 188.7568,
+          "max_ms": 200.6647,
+          "p05_ms": 188.7568,
+          "p95_ms": 200.6647,
+          "std_ms": 4.8762,
+          "cv_pct": 2.51
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 778.0617,
+          "median_ms": 778.0617,
+          "min_ms": 761.7464,
+          "max_ms": 794.3769,
+          "p05_ms": 761.7464,
+          "p95_ms": 794.3769,
+          "std_ms": 16.3153,
+          "cv_pct": 2.1
+        },
+        "rtf": 0.0973,
+        "vram_peak_mib": null,
+        "text": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是",
+        "fp16": false
+      },
+      "cuda": {
+        "available": true,
+        "model_move_sec": 0.2957,
+        "transfer_mel_sec": 0.000547,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 22.1644,
+          "median_ms": 22.2037,
+          "min_ms": 22.0134,
+          "max_ms": 22.2762,
+          "p05_ms": 22.0134,
+          "p95_ms": 22.2762,
+          "std_ms": 0.1108,
+          "cv_pct": 0.5
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 659.3464,
+          "median_ms": 659.3464,
+          "min_ms": 653.9901,
+          "max_ms": 664.7027,
+          "p05_ms": 653.9901,
+          "p95_ms": 664.7027,
+          "std_ms": 5.3563,
+          "cv_pct": 0.81
+        },
+        "rtf": 0.0824,
+        "vram_peak_mib": 205.24,
+        "text": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是",
+        "fp16": true
+      },
+      "comparison": {
+        "e2e_gpu_over_cpu_time_ratio": 0.85,
+        "encoder_gpu_over_cpu_time_ratio": 0.11,
+        "fixed_overhead_share_pct_gpu": 0.08,
+        "text_identical": true
+      }
+    },
+    {
+      "model": "tiny",
+      "audio_sec": 24,
+      "audio_file": "speech_zh_24s.wav",
+      "audio_bytes": 768078,
+      "decoded_samples": 384000,
+      "windows_30s": 1,
+      "decode_sec": 0.0849,
+      "mel_sec": 0.012,
+      "cpu": {
+        "available": true,
+        "model_move_sec": 0.0016,
+        "transfer_mel_sec": 0.0,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 207.0299,
+          "median_ms": 209.0201,
+          "min_ms": 195.1618,
+          "max_ms": 216.9078,
+          "p05_ms": 195.1618,
+          "p95_ms": 216.9078,
+          "std_ms": 8.9886,
+          "cv_pct": 4.34
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 1741.1674,
+          "median_ms": 1741.1674,
+          "min_ms": 1718.2445,
+          "max_ms": 1764.0904,
+          "p05_ms": 1718.2445,
+          "p95_ms": 1764.0904,
+          "std_ms": 22.923,
+          "cv_pct": 1.32
+        },
+        "rtf": 0.0725,
+        "vram_peak_mib": null,
+        "text": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日,星期三這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日,星期三這是一段本地生成的中文測試語音",
+        "fp16": false
+      },
+      "cuda": {
+        "available": true,
+        "model_move_sec": 0.188,
+        "transfer_mel_sec": 0.00135,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 22.2689,
+          "median_ms": 22.2311,
+          "min_ms": 22.2137,
+          "max_ms": 22.362,
+          "p05_ms": 22.2137,
+          "p95_ms": 22.362,
+          "std_ms": 0.0662,
+          "cv_pct": 0.3
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 1394.9239,
+          "median_ms": 1394.9239,
+          "min_ms": 1390.6622,
+          "max_ms": 1399.1857,
+          "p05_ms": 1390.6622,
+          "p95_ms": 1399.1857,
+          "std_ms": 4.2618,
+          "cv_pct": 0.31
+        },
+        "rtf": 0.0581,
+        "vram_peak_mib": 205.61,
+        "text": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日,星期三這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日,星期三這是一段本地生成的中文測試語音",
+        "fp16": true
+      },
+      "comparison": {
+        "e2e_gpu_over_cpu_time_ratio": 0.8,
+        "encoder_gpu_over_cpu_time_ratio": 0.11,
+        "fixed_overhead_share_pct_gpu": 0.1,
+        "text_identical": true
+      }
+    },
+    {
+      "model": "tiny",
+      "audio_sec": 48,
+      "audio_file": "speech_zh_48s.wav",
+      "audio_bytes": 1536078,
+      "decoded_samples": 768000,
+      "windows_30s": 2,
+      "decode_sec": 0.0849,
+      "mel_sec": 0.0394,
+      "cpu": {
+        "available": true,
+        "model_move_sec": 0.0023,
+        "transfer_mel_sec": 0.0,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 178.5104,
+          "median_ms": 178.3198,
+          "min_ms": 169.1127,
+          "max_ms": 188.0988,
+          "p05_ms": 169.1127,
+          "p95_ms": 188.0988,
+          "std_ms": 7.7522,
+          "cv_pct": 4.34
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 14024.6729,
+          "median_ms": 14024.6729,
+          "min_ms": 13964.0919,
+          "max_ms": 14085.2539,
+          "p05_ms": 13964.0919,
+          "p95_ms": 14085.2539,
+          "std_ms": 60.581,
+          "cv_pct": 0.43
+        },
+        "rtf": 0.2922,
+        "vram_peak_mib": null,
+        "text": "這是一個本ighty生程的中文測試語音GPU實驗室正在測試語音實別速度今天是十二月九日行騎三這是一個本ighty生程的中文測試語音GPU實驗室正在測試語音實別速度今天是十二月九日行騎三這是一個本ighty生程 的中文測試語音GPU實驗室正在測試語音 CB-SOOK今天是12月9日,星期三這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日,星期三這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度",
+        "fp16": false
+      },
+      "cuda": {
+        "available": true,
+        "model_move_sec": 0.1682,
+        "transfer_mel_sec": 0.001188,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 22.2689,
+          "median_ms": 22.2504,
+          "min_ms": 22.2458,
+          "max_ms": 22.3106,
+          "p05_ms": 22.2458,
+          "p95_ms": 22.3106,
+          "std_ms": 0.0295,
+          "cv_pct": 0.13
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 10479.2944,
+          "median_ms": 10479.2944,
+          "min_ms": 10102.4043,
+          "max_ms": 10856.1846,
+          "p05_ms": 10102.4043,
+          "p95_ms": 10856.1846,
+          "std_ms": 376.8901,
+          "cv_pct": 3.6
+        },
+        "rtf": 0.2183,
+        "vram_peak_mib": 206.89,
+        "text": "這是一段本帝生成的中文测勢語音GPU實驗室正在测勢語音時別速度今天是我12月9日,星期三這是一段本帝生成的中文测勢語音GPU實驗室正在测勢語音時別速度今天是12月9日星期三這是一段本帝生成的中文测勢語音GPU實驗室正在测勢語音時別速度今天是12月9日,星期三這是一段本地生成的中文測試語音GPU試驗室正在測試語音時別速度今天是12月9日,星期三這是一段本地生成的中文測試語音GPU試驗室正在測試語音時別速度",
+        "fp16": true
+      },
+      "comparison": {
+        "e2e_gpu_over_cpu_time_ratio": 0.75,
+        "encoder_gpu_over_cpu_time_ratio": 0.12,
+        "fixed_overhead_share_pct_gpu": 0.01,
+        "text_identical": false
+      }
+    },
+    {
+      "model": "base",
+      "audio_sec": 8,
+      "audio_file": "speech_zh_8s.wav",
+      "audio_bytes": 256078,
+      "decoded_samples": 128000,
+      "windows_30s": 1,
+      "decode_sec": 0.1032,
+      "mel_sec": 0.0076,
+      "cpu": {
+        "available": true,
+        "model_move_sec": 0.0036,
+        "transfer_mel_sec": 0.0,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 461.6334,
+          "median_ms": 463.1732,
+          "min_ms": 450.4988,
+          "max_ms": 471.2282,
+          "p05_ms": 450.4988,
+          "p95_ms": 471.2282,
+          "std_ms": 8.5325,
+          "cv_pct": 1.85
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 1509.291,
+          "median_ms": 1509.291,
+          "min_ms": 1500.9128,
+          "max_ms": 1517.6693,
+          "p05_ms": 1500.9128,
+          "p95_ms": 1517.6693,
+          "std_ms": 8.3782,
+          "cv_pct": 0.56
+        },
+        "rtf": 0.1887,
+        "vram_peak_mib": null,
+        "text": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是",
+        "fp16": false
+      },
+      "cuda": {
+        "available": true,
+        "model_move_sec": 0.2609,
+        "transfer_mel_sec": 0.000311,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 48.2788,
+          "median_ms": 50.9251,
+          "min_ms": 41.021,
+          "max_ms": 52.8903,
+          "p05_ms": 41.021,
+          "p95_ms": 52.8903,
+          "std_ms": 5.1944,
+          "cv_pct": 10.76
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 895.9908,
+          "median_ms": 895.9908,
+          "min_ms": 891.2823,
+          "max_ms": 900.6992,
+          "p05_ms": 891.2823,
+          "p95_ms": 900.6992,
+          "std_ms": 4.7084,
+          "cv_pct": 0.53
+        },
+        "rtf": 0.112,
+        "vram_peak_mib": 360.43,
+        "text": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是",
+        "fp16": true
+      },
+      "comparison": {
+        "e2e_gpu_over_cpu_time_ratio": 0.59,
+        "encoder_gpu_over_cpu_time_ratio": 0.11,
+        "fixed_overhead_share_pct_gpu": 0.03,
+        "text_identical": true
+      }
+    },
+    {
+      "model": "base",
+      "audio_sec": 24,
+      "audio_file": "speech_zh_24s.wav",
+      "audio_bytes": 768078,
+      "decoded_samples": 384000,
+      "windows_30s": 1,
+      "decode_sec": 0.0715,
+      "mel_sec": 0.0054,
+      "cpu": {
+        "available": true,
+        "model_move_sec": 0.0034,
+        "transfer_mel_sec": 0.0,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 448.0404,
+          "median_ms": 448.6058,
+          "min_ms": 439.4224,
+          "max_ms": 456.0931,
+          "p05_ms": 439.4224,
+          "p95_ms": 456.0931,
+          "std_ms": 6.8175,
+          "cv_pct": 1.52
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 2910.9351,
+          "median_ms": 2910.9351,
+          "min_ms": 2777.1079,
+          "max_ms": 3044.7623,
+          "p05_ms": 2777.1079,
+          "p95_ms": 3044.7623,
+          "std_ms": 133.8272,
+          "cv_pct": 4.6
+        },
+        "rtf": 0.1213,
+        "vram_peak_mib": null,
+        "text": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日星期三這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日星期三這是一段本地生成的中文測試語音",
+        "fp16": false
+      },
+      "cuda": {
+        "available": true,
+        "model_move_sec": 0.3249,
+        "transfer_mel_sec": 0.000845,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 52.3535,
+          "median_ms": 52.5042,
+          "min_ms": 50.2964,
+          "max_ms": 54.2599,
+          "p05_ms": 50.2964,
+          "p95_ms": 54.2599,
+          "std_ms": 1.6216,
+          "cv_pct": 3.1
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 1856.6378,
+          "median_ms": 1856.6378,
+          "min_ms": 1829.9476,
+          "max_ms": 1883.3281,
+          "p05_ms": 1829.9476,
+          "p95_ms": 1883.3281,
+          "std_ms": 26.6902,
+          "cv_pct": 1.44
+        },
+        "rtf": 0.0774,
+        "vram_peak_mib": 361.27,
+        "text": "這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日星期三這是一段本地生成的中文測試語音GPU實驗室正在測試語音時別速度今天是12月9日星期三這是一段本地生成的中文測試語音",
+        "fp16": true
+      },
+      "comparison": {
+        "e2e_gpu_over_cpu_time_ratio": 0.64,
+        "encoder_gpu_over_cpu_time_ratio": 0.12,
+        "fixed_overhead_share_pct_gpu": 0.05,
+        "text_identical": true
+      }
+    },
+    {
+      "model": "base",
+      "audio_sec": 48,
+      "audio_file": "speech_zh_48s.wav",
+      "audio_bytes": 1536078,
+      "decoded_samples": 768000,
+      "windows_30s": 2,
+      "decode_sec": 0.0874,
+      "mel_sec": 0.0384,
+      "cpu": {
+        "available": true,
+        "model_move_sec": 0.0035,
+        "transfer_mel_sec": 0.0,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 445.4854,
+          "median_ms": 451.0272,
+          "min_ms": 425.82,
+          "max_ms": 459.6089,
+          "p05_ms": 425.82,
+          "p95_ms": 459.6089,
+          "std_ms": 14.3401,
+          "cv_pct": 3.22
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 28012.8436,
+          "median_ms": 28012.8436,
+          "min_ms": 22881.3321,
+          "max_ms": 33144.3552,
+          "p05_ms": 22881.3321,
+          "p95_ms": 33144.3552,
+          "std_ms": 5131.5116,
+          "cv_pct": 18.32
+        },
+        "rtf": 0.5836,
+        "vram_peak_mib": null,
+        "text": "這是一段本地聲課的中文措 for from Chinese12月9日星期三",
+        "fp16": false
+      },
+      "cuda": {
+        "available": true,
+        "model_move_sec": 0.3173,
+        "transfer_mel_sec": 0.001817,
+        "encoder_forward": {
+          "n": 3,
+          "mean_ms": 52.5296,
+          "median_ms": 52.4849,
+          "min_ms": 50.8932,
+          "max_ms": 54.2107,
+          "p05_ms": 50.8932,
+          "p95_ms": 54.2107,
+          "std_ms": 1.3547,
+          "cv_pct": 2.58
+        },
+        "e2e": {
+          "n": 2,
+          "mean_ms": 15266.3002,
+          "median_ms": 15266.3002,
+          "min_ms": 15214.9767,
+          "max_ms": 15317.6237,
+          "p05_ms": 15214.9767,
+          "p95_ms": 15317.6237,
+          "std_ms": 51.3235,
+          "cv_pct": 0.34
+        },
+        "rtf": 0.318,
+        "vram_peak_mib": 363.12,
+        "text": "這是一段本地生蟲的中文測試語音GPU實驗室正在測試語音識別速度今天是12月9日星期三這是一段本地生蟲的中文測試語音GPU實驗室正在測試語音識別速度今天是12月9日星期三這是一段本地生蟲的中文測試語音GPU實驗室正在測試語音識別速度今天是12月9日星期三这是一段本地生成的中文测试语音GPU实验室正在测试语音时别速度今天是12月9日星期三这是一段本地生成的中文测试语音GPU实验室正在测试语音时别速度",
+        "fp16": true
+      },
+      "comparison": {
+        "e2e_gpu_over_cpu_time_ratio": 0.54,
+        "encoder_gpu_over_cpu_time_ratio": 0.12,
+        "fixed_overhead_share_pct_gpu": 0.01,
+        "text_identical": false
+      }
+    }
+  ],
+  "telemetry_before": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "0",
+    "temp_c": "56",
+    "power_w": "2.95",
+    "clock_sm_mhz": "300",
+    "sampled_at": "2026-12-09T22:51:46",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "models": [
+    {
+      "model": "tiny",
+      "params_m": 37.2,
+      "n_mels": 80,
+      "n_audio_ctx": 1500,
+      "load_sec_cpu": 0.629,
+      "cache_file": "~/.cache/whisper/tiny.pt",
+      "source_url": "https://openaipublic.azureedge.net/main/whisper/models/65147644a518d12f04e32d6f3b26facc3f8dd46e5390956a9424a650c0ce22b9/tiny.pt"
+    },
+    {
+      "model": "base",
+      "params_m": 71.8,
+      "n_mels": 80,
+      "n_audio_ctx": 1500,
+      "load_sec_cpu": 19.087,
+      "cache_file": "~/.cache/whisper/base.pt",
+      "source_url": "https://openaipublic.azureedge.net/main/whisper/models/ed3a0b6b1c0edf879ad9b11b1af5a0e6ab5db9205f891f668f8b0e6c6326e34e/base.pt"
+    }
+  ],
+  "telemetry_after": {
+    "gpu_util_pct": "49",
+    "mem_used_mib": "115",
+    "temp_c": "72",
+    "power_w": "33.06",
+    "clock_sm_mhz": "1815",
+    "sampled_at": "2026-12-09T22:56:12",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "known_limits": [
+    "transcribe 内部会重新解码音频，因此 e2e 与手工拆分的各阶段之和略有差异",
+    "语音内容是同一段循环拼接，文本长度随风长变化，会增加解码步数",
+    "repeats=2 样本量小，中位数仅作量级参考",
+    "GPU 条件使用 fp16，CPU 条件使用 fp32，这是 Whisper 的默认用法，本身也构成差异"
+  ]
+}

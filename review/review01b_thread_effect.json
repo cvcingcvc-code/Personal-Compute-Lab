@@ -1,0 +1,42 @@
+{
+  "experiment": "R1b CUDA 上下文对同进程 CPU 计时的影响",
+  "torch_num_threads": 6,
+  "cpu": {
+    "before_cuda_init": {
+      "128": 0.0288,
+      "1024": 7.4773
+    },
+    "after_cuda_init": {
+      "128": 0.0221,
+      "1024": 7.6957
+    },
+    "after_gpu_compute": {
+      "128": 0.0189,
+      "1024": 8.1851
+    },
+    "single_thread_after_cuda": {
+      "128": 0.0803,
+      "1024": 22.6698
+    },
+    "after_cuda_init_vs_baseline_x": {
+      "128": 0.77,
+      "1024": 1.03
+    },
+    "after_gpu_compute_vs_baseline_x": {
+      "128": 0.66,
+      "1024": 1.09
+    }
+  },
+  "telemetry": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "0",
+    "temp_c": "59",
+    "power_w": "2.99",
+    "clock_sm_mhz": "300",
+    "sampled_at": "2026-12-09T22:46:59",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "cuda_initialized_before": false,
+  "cuda_initialized_after": true,
+  "vram_after_gpu_work_mib": 40.1
+}

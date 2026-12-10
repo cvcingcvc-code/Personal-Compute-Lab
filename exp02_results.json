@@ -1,0 +1,180 @@
+{
+  "experiment": "02_image_enhance",
+  "measured_at": "2026-12-09T21:24:08",
+  "environment": {
+    "measured_at": "2026-12-09T21:24:08",
+    "python_version": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch_version": "2.14.1+cu130",
+    "torch_cuda_version": "13.0",
+    "cuda_available": true,
+    "cpu_threads": 6,
+    "tf32_allowed": false,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "vram_gib": 6.0,
+      "sm_count": 24
+    },
+    "telemetry_at_start": {
+      "temperature_C": "71",
+      "utilization_percent": "0",
+      "power_W": "5.42"
+    }
+  },
+  "model": {
+    "name": "RealESRGAN_x4plus",
+    "architecture": "RRDBNet nf=64 nb=23 gc=32 sf=4（与官方结构一致）",
+    "source_url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth",
+    "file_size_bytes": 67040989,
+    "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1",
+    "code_license": "BSD-3-Clause（Real-ESRGAN 仓库 LICENSE）",
+    "weights_license_note": "官方 model_zoo 未对权重单独声明许可，按仓库 LICENSE 理解；商用前请自行确认",
+    "face_restore": {
+      "enabled": false,
+      "reason": "GFPGAN 的 LICENSE 含 DFDNet CC BY-NC-SA 4.0 与 NVIDIA 非商业条款；Python 3.13/NumPy2 兼容性未验证，本轮默认关闭"
+    }
+  },
+  "input": {
+    "method": "程序生成的合成图，不含任何私人照片",
+    "ground_truth": "gt_1024.png",
+    "ground_truth_size": [
+      1024,
+      1024
+    ],
+    "degraded_input": "degraded_input.png",
+    "degraded_size": [
+      256,
+      256
+    ],
+    "degradation_steps": [
+      "Bicubic 下采样 1024->256",
+      "GaussianBlur(radius=0.7)",
+      "JPEG quality=55",
+      "Gaussian noise sigma=6 (seed=20261209)"
+    ],
+    "input_sha256": "9c1094b3ebddfd03f3f983cb1402430f703dfcc6c0e02633589aea78e9dd223a"
+  },
+  "settings": {
+    "operation": "4x 超分辨率 + 模糊/压缩/噪声修复",
+    "tile_requested": 0,
+    "tile_pad": 16,
+    "cpu_warmup": 1,
+    "cpu_repeats": 2,
+    "gpu_warmup": 2,
+    "gpu_repeats": 5,
+    "weight_load_sec": 0.4509,
+    "image_io_sec": 0.6004,
+    "core_timing_scope": {
+      "includes_model_load": false,
+      "includes_file_io": false,
+      "includes_host_to_device_transfer": false,
+      "gpu_sync_per_repeat": true
+    }
+  },
+  "conditions": [
+    {
+      "name": "cpu_fp32",
+      "device": "cpu",
+      "dtype": "float32",
+      "status": "ok",
+      "error": null,
+      "model_load_sec": 0.5548,
+      "oom_retries": 0,
+      "tile_used": 0,
+      "warmup": 1,
+      "repeats": 2,
+      "times_sec": [
+        26.95874,
+        31.42211
+      ],
+      "mean_sec": 29.19042,
+      "median_sec": 29.19042,
+      "std_sec": 2.23168,
+      "min_sec": 26.95874,
+      "vram_peak_mib": "N/A (CPU 无显存)",
+      "vram_reserved_mib": "N/A",
+      "telemetry_during_test": {
+        "temperature_C": "N/A",
+        "utilization_percent": "N/A",
+        "power_W": "N/A"
+      },
+      "psnr_db": 22.854,
+      "ssim": 0.88061,
+      "output_file": "enhanced_cpu_fp32.png"
+    },
+    {
+      "name": "gpu_fp32",
+      "device": "cuda",
+      "dtype": "float32",
+      "status": "ok",
+      "error": null,
+      "model_load_sec": 2.5914,
+      "oom_retries": 0,
+      "tile_used": 0,
+      "warmup": 2,
+      "repeats": 5,
+      "times_sec": [
+        0.64393,
+        0.64435,
+        0.64994,
+        0.64723,
+        0.64876
+      ],
+      "mean_sec": 0.64684,
+      "median_sec": 0.64723,
+      "std_sec": 0.00237,
+      "min_sec": 0.64393,
+      "vram_peak_mib": 668.96,
+      "vram_reserved_mib": 936.0,
+      "telemetry_during_test": {
+        "temperature_C": "75",
+        "utilization_percent": "100",
+        "power_W": "33.42"
+      },
+      "psnr_db": 22.854,
+      "ssim": 0.88061,
+      "output_file": "enhanced_gpu_fp32.png"
+    },
+    {
+      "name": "gpu_fp16",
+      "device": "cuda",
+      "dtype": "float16",
+      "status": "completed_with_invalid_output",
+      "error": "输出含 NaN/Inf（fp16 数值溢出），画质指标记为 N/A",
+      "model_load_sec": 0.8335,
+      "oom_retries": 0,
+      "tile_used": 0,
+      "warmup": 2,
+      "repeats": 5,
+      "times_sec": [
+        2.64251,
+        2.64304,
+        2.64481,
+        2.64347,
+        2.6492
+      ],
+      "mean_sec": 2.64461,
+      "median_sec": 2.64347,
+      "std_sec": 0.00242,
+      "min_sec": 2.64251,
+      "vram_peak_mib": 590.44,
+      "vram_reserved_mib": 782.0,
+      "telemetry_during_test": {
+        "temperature_C": "79",
+        "utilization_percent": "100",
+        "power_W": "45.52"
+      },
+      "psnr_db": "N/A",
+      "ssim": "N/A",
+      "output_file": null
+    }
+  ],
+  "comparison_image": "comparison_before_after.png",
+  "known_limitations": [
+    "GFPGAN 人脸修复未启用（许可与兼容性原因）",
+    "PSNR/SSIM 只衡量与合成 ground truth 的像素/结构相似度，不等于人眼主观感受",
+    "CPU 与 GPU 的 fp16 条件不都可用，精度差异已在各条件中标注",
+    "分块推理的 tile 由用户指定；OOM 时才自动减半，不主动探测最优 tile"
+  ]
+}

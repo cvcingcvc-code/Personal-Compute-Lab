@@ -1,0 +1,642 @@
+{
+  "experiment": "R2 图片实验独立复核",
+  "measured_at": "2026-12-09T22:50:19",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "pixel_audit": {
+    "comparable": true,
+    "shape": [
+      1024,
+      1024,
+      3
+    ],
+    "file_sha256_16": {
+      "cpu": "b8b0e6cedf9e605d",
+      "gpu": "ac3a5644b2bfc3f6"
+    },
+    "bitwise_identical_file": false,
+    "max_abs_diff": 1,
+    "mean_abs_diff": 9.1e-05,
+    "median_abs_diff": 0.0,
+    "differing_pixels": 287,
+    "differing_pixels_pct": 0.0274,
+    "differing_channel_values": 287,
+    "differing_channel_values_pct": 0.0091,
+    "psnr_between_cpu_and_gpu_db": 88.529,
+    "histogram_of_abs_diff": {
+      "==0": 3145441,
+      "1": 287,
+      "2-3": 0,
+      "4-15": 0,
+      ">=16": 0
+    },
+    "verdict": "非逐像素一致：存在可测量但极小的舍入差异"
+  },
+  "weight_stats": {
+    "n_tensors": 702,
+    "max_abs_weight": 4.8157,
+    "fp16_max": 65504.0,
+    "headroom_x": 13602.1,
+    "weights_above_1000": [],
+    "weights_below_fp16_min_normal": 0,
+    "fp16_min_normal": 6.1e-05,
+    "note": "fp16 最小正规数 6.1e-05，更小的值会变成次正规数（精度下降但不会溢出）"
+  },
+  "fp32_trace": {
+    "dtype": "float32",
+    "n_modules_traced": 630,
+    "output_nonfinite": 0,
+    "output_max_abs": 1.085,
+    "first_nonfinite_module": null,
+    "peak_activation_module": {
+      "idx": 619,
+      "module": "body.22.rdb3.conv4",
+      "max_abs": 24.396,
+      "nonfinite": 0
+    },
+    "first_12_modules": [
+      {
+        "idx": 0,
+        "module": "conv_first",
+        "max_abs": 0.934,
+        "nonfinite": 0
+      },
+      {
+        "idx": 1,
+        "module": "body.0.rdb1.conv1",
+        "max_abs": 0.929,
+        "nonfinite": 0
+      },
+      {
+        "idx": 2,
+        "module": "body.0.rdb1.lrelu",
+        "max_abs": 0.675,
+        "nonfinite": 0
+      },
+      {
+        "idx": 3,
+        "module": "body.0.rdb1.conv2",
+        "max_abs": 1.461,
+        "nonfinite": 0
+      },
+      {
+        "idx": 4,
+        "module": "body.0.rdb1.lrelu",
+        "max_abs": 0.627,
+        "nonfinite": 0
+      },
+      {
+        "idx": 5,
+        "module": "body.0.rdb1.conv3",
+        "max_abs": 2.831,
+        "nonfinite": 0
+      },
+      {
+        "idx": 6,
+        "module": "body.0.rdb1.lrelu",
+        "max_abs": 0.884,
+        "nonfinite": 0
+      },
+      {
+        "idx": 7,
+        "module": "body.0.rdb1.conv4",
+        "max_abs": 1.578,
+        "nonfinite": 0
+      },
+      {
+        "idx": 8,
+        "module": "body.0.rdb1.lrelu",
+        "max_abs": 0.643,
+        "nonfinite": 0
+      },
+      {
+        "idx": 9,
+        "module": "body.0.rdb1.conv5",
+        "max_abs": 4.588,
+        "nonfinite": 0
+      },
+      {
+        "idx": 10,
+        "module": "body.0.rdb2.conv1",
+        "max_abs": 0.985,
+        "nonfinite": 0
+      },
+      {
+        "idx": 11,
+        "module": "body.0.rdb2.lrelu",
+        "max_abs": 0.708,
+        "nonfinite": 0
+      }
+    ],
+    "last_8_modules": [
+      {
+        "idx": 622,
+        "module": "conv_body",
+        "max_abs": 1.881,
+        "nonfinite": 0
+      },
+      {
+        "idx": 623,
+        "module": "conv_up1",
+        "max_abs": 2.994,
+        "nonfinite": 0
+      },
+      {
+        "idx": 624,
+        "module": "lrelu",
+        "max_abs": 2.41,
+        "nonfinite": 0
+      },
+      {
+        "idx": 625,
+        "module": "conv_up2",
+        "max_abs": 8.851,
+        "nonfinite": 0
+      },
+      {
+        "idx": 626,
+        "module": "lrelu",
+        "max_abs": 2.912,
+        "nonfinite": 0
+      },
+      {
+        "idx": 627,
+        "module": "conv_hr",
+        "max_abs": 4.819,
+        "nonfinite": 0
+      },
+      {
+        "idx": 628,
+        "module": "lrelu",
+        "max_abs": 4.031,
+        "nonfinite": 0
+      },
+      {
+        "idx": 629,
+        "module": "conv_last",
+        "max_abs": 1.085,
+        "nonfinite": 0
+      }
+    ],
+    "traced_all_nonfinite_modules": []
+  },
+  "fp16_trace": {
+    "dtype": "float16",
+    "n_modules_traced": 630,
+    "output_nonfinite": 786432,
+    "output_max_abs": null,
+    "first_nonfinite_module": {
+      "idx": 9,
+      "module": "body.0.rdb1.conv5",
+      "max_abs": null,
+      "nonfinite": 257123
+    },
+    "peak_activation_module": {
+      "idx": 5,
+      "module": "body.0.rdb1.conv3",
+      "max_abs": 2.832,
+      "nonfinite": 0
+    },
+    "first_12_modules": [
+      {
+        "idx": 0,
+        "module": "conv_first",
+        "max_abs": 0.934,
+        "nonfinite": 0
+      },
+      {
+        "idx": 1,
+        "module": "body.0.rdb1.conv1",
+        "max_abs": 0.929,
+        "nonfinite": 0
+      },
+      {
+        "idx": 2,
+        "module": "body.0.rdb1.lrelu",
+        "max_abs": 0.675,
+        "nonfinite": 0
+      },
+      {
+        "idx": 3,
+        "module": "body.0.rdb1.conv2",
+        "max_abs": 1.46,
+        "nonfinite": 0
+      },
+      {
+        "idx": 4,
+        "module": "body.0.rdb1.lrelu",
+        "max_abs": 0.628,
+        "nonfinite": 0
+      },
+      {
+        "idx": 5,
+        "module": "body.0.rdb1.conv3",
+        "max_abs": 2.832,
+        "nonfinite": 0
+      },
+      {
+        "idx": 6,
+        "module": "body.0.rdb1.lrelu",
+        "max_abs": 0.884,
+        "nonfinite": 0
+      },
+      {
+        "idx": 7,
+        "module": "body.0.rdb1.conv4",
+        "max_abs": 1.577,
+        "nonfinite": 0
+      },
+      {
+        "idx": 8,
+        "module": "body.0.rdb1.lrelu",
+        "max_abs": 0.643,
+        "nonfinite": 0
+      },
+      {
+        "idx": 9,
+        "module": "body.0.rdb1.conv5",
+        "max_abs": null,
+        "nonfinite": 257123
+      },
+      {
+        "idx": 10,
+        "module": "body.0.rdb2.conv1",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 11,
+        "module": "body.0.rdb2.lrelu",
+        "max_abs": null,
+        "nonfinite": 524288
+      }
+    ],
+    "last_8_modules": [
+      {
+        "idx": 622,
+        "module": "conv_body",
+        "max_abs": null,
+        "nonfinite": 1048576
+      },
+      {
+        "idx": 623,
+        "module": "conv_up1",
+        "max_abs": null,
+        "nonfinite": 4194304
+      },
+      {
+        "idx": 624,
+        "module": "lrelu",
+        "max_abs": null,
+        "nonfinite": 4194304
+      },
+      {
+        "idx": 625,
+        "module": "conv_up2",
+        "max_abs": null,
+        "nonfinite": 16777216
+      },
+      {
+        "idx": 626,
+        "module": "lrelu",
+        "max_abs": null,
+        "nonfinite": 16777216
+      },
+      {
+        "idx": 627,
+        "module": "conv_hr",
+        "max_abs": null,
+        "nonfinite": 16777216
+      },
+      {
+        "idx": 628,
+        "module": "lrelu",
+        "max_abs": null,
+        "nonfinite": 16777216
+      },
+      {
+        "idx": 629,
+        "module": "conv_last",
+        "max_abs": null,
+        "nonfinite": 786432
+      }
+    ],
+    "traced_all_nonfinite_modules": [
+      {
+        "idx": 9,
+        "module": "body.0.rdb1.conv5",
+        "max_abs": null,
+        "nonfinite": 257123
+      },
+      {
+        "idx": 10,
+        "module": "body.0.rdb2.conv1",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 11,
+        "module": "body.0.rdb2.lrelu",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 12,
+        "module": "body.0.rdb2.conv2",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 13,
+        "module": "body.0.rdb2.lrelu",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 14,
+        "module": "body.0.rdb2.conv3",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 15,
+        "module": "body.0.rdb2.lrelu",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 16,
+        "module": "body.0.rdb2.conv4",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 17,
+        "module": "body.0.rdb2.lrelu",
+        "max_abs": null,
+        "nonfinite": 524288
+      },
+      {
+        "idx": 18,
+        "module": "body.0.rdb2.conv5",
+        "max_abs": null,
+        "nonfinite": 524288
+      }
+    ]
+  },
+  "conv5_probe": {
+    "input_shape": [
+      1,
+      192,
+      128,
+      128
+    ],
+    "input_max_abs": 0.9337,
+    "input_nonfinite": 0,
+    "weight_max_abs": 1.3461,
+    "receptive_terms_per_output": 1728,
+    "worst_case_bound": 2171.8,
+    "fp16_max": 65504.0,
+    "runs": {
+      "toggle_availability": {
+        "torch_version": "2.14.1+cu130",
+        "cudnn_version": 92400,
+        "note": "torch 2.14 已移除 cudnn.allow_fp16_reduced_precision_reduction，故该项无法测试"
+      },
+      "fp16_default": {
+        "nonfinite": 257223,
+        "total": 1048576,
+        "max_abs": null,
+        "max_abs_diff_vs_fp32": null
+      },
+      "fp16_cudnn_disabled": {
+        "nonfinite": 0,
+        "total": 1048576,
+        "max_abs": 4.5859,
+        "max_abs_diff_vs_fp32": 0.0023,
+        "toggle": "cudnn.enabled=False"
+      },
+      "fp16_cudnn_benchmark": {
+        "nonfinite": 257223,
+        "total": 1048576,
+        "max_abs": null,
+        "max_abs_diff_vs_fp32": null,
+        "toggle": "benchmark=True (applied)"
+      },
+      "fp16_cudnn_deterministic": {
+        "nonfinite": 257223,
+        "total": 1048576,
+        "max_abs": null,
+        "max_abs_diff_vs_fp32": null,
+        "toggle": "deterministic=True (applied)"
+      },
+      "fp16_input_scaled_1_16": {
+        "nonfinite": 257223,
+        "total": 1048576,
+        "max_abs": null,
+        "max_abs_diff_vs_fp32": null,
+        "scale": 0.0625
+      },
+      "fp16_weight_scaled_1_16": {
+        "nonfinite": 257223,
+        "total": 1048576,
+        "max_abs": null,
+        "max_abs_diff_vs_fp32": null,
+        "weight_scale": 0.0625
+      },
+      "fp32_reference": {
+        "nonfinite": 0,
+        "total": 1048576,
+        "max_abs": 4.5878,
+        "max_abs_diff_vs_fp32": 0.0
+      }
+    }
+  },
+  "channel_sweep": {
+    "3": {
+      "float32": {
+        "nonfinite": 0,
+        "max_abs": 3.251,
+        "median_ms": 0.1448
+      },
+      "float16": {
+        "nonfinite": 0,
+        "max_abs": 2.918,
+        "median_ms": 0.1727
+      }
+    },
+    "32": {
+      "float32": {
+        "nonfinite": 0,
+        "max_abs": 2.843,
+        "median_ms": 0.2266
+      },
+      "float16": {
+        "nonfinite": 0,
+        "max_abs": 2.791,
+        "median_ms": 0.8486
+      }
+    },
+    "64": {
+      "float32": {
+        "nonfinite": 0,
+        "max_abs": 2.689,
+        "median_ms": 0.3163
+      },
+      "float16": {
+        "nonfinite": 0,
+        "max_abs": 2.92,
+        "median_ms": 1.4951
+      }
+    },
+    "128": {
+      "float32": {
+        "nonfinite": 0,
+        "max_abs": 2.74,
+        "median_ms": 0.4916
+      },
+      "float16": {
+        "nonfinite": 261883,
+        "max_abs": null,
+        "median_ms": 2.961
+      }
+    },
+    "192": {
+      "float32": {
+        "nonfinite": 0,
+        "max_abs": 2.862,
+        "median_ms": 0.6373
+      },
+      "float16": {
+        "nonfinite": 261635,
+        "max_abs": null,
+        "median_ms": 4.3806
+      }
+    },
+    "256": {
+      "float32": {
+        "nonfinite": 0,
+        "max_abs": 2.795,
+        "median_ms": 0.7681
+      },
+      "float16": {
+        "nonfinite": 261792,
+        "max_abs": null,
+        "median_ms": 5.721
+      }
+    }
+  },
+  "conv_microbench": {
+    "float32": {
+      "n": 10,
+      "mean_ms": 1.0987,
+      "median_ms": 1.0941,
+      "min_ms": 1.0499,
+      "max_ms": 1.1766,
+      "p05_ms": 1.0499,
+      "p95_ms": 1.1766,
+      "std_ms": 0.0296,
+      "cv_pct": 2.7,
+      "nonfinite_out": 0,
+      "flops": 4831838208
+    },
+    "float16": {
+      "n": 10,
+      "mean_ms": 5.5045,
+      "median_ms": 5.4409,
+      "min_ms": 5.2586,
+      "max_ms": 6.0346,
+      "p05_ms": 5.2586,
+      "p95_ms": 6.0346,
+      "std_ms": 0.2657,
+      "cv_pct": 4.83,
+      "nonfinite_out": 0,
+      "flops": 4831838208
+    },
+    "bfloat16": {
+      "n": 10,
+      "mean_ms": 2.467,
+      "median_ms": 2.5019,
+      "min_ms": 2.3857,
+      "max_ms": 2.5261,
+      "p05_ms": 2.3857,
+      "p95_ms": 2.5261,
+      "std_ms": 0.0536,
+      "cv_pct": 2.17,
+      "nonfinite_out": 0,
+      "flops": 4831838208
+    }
+  },
+  "precision_attempts": {
+    "fp32": {
+      "n": 3,
+      "mean_ms": 158.4964,
+      "median_ms": 158.4161,
+      "min_ms": 158.3783,
+      "max_ms": 158.6948,
+      "p05_ms": 158.3783,
+      "p95_ms": 158.6948,
+      "std_ms": 0.1411,
+      "cv_pct": 0.09,
+      "valid": true
+    },
+    "fp16": {
+      "n": 3,
+      "mean_ms": 711.7283,
+      "median_ms": 711.6356,
+      "min_ms": 711.432,
+      "max_ms": 712.1172,
+      "p05_ms": 711.432,
+      "p95_ms": 712.1172,
+      "std_ms": 0.2873,
+      "cv_pct": 0.04,
+      "valid": false,
+      "nonfinite_elements": 786432,
+      "vram_peak_mib": 356.01
+    },
+    "bf16": {
+      "n": 3,
+      "mean_ms": 424.1155,
+      "median_ms": 424.1979,
+      "min_ms": 423.7185,
+      "max_ms": 424.4302,
+      "p05_ms": 423.7185,
+      "p95_ms": 424.4302,
+      "std_ms": 0.2963,
+      "cv_pct": 0.07,
+      "valid": true,
+      "nonfinite_elements": 0,
+      "vram_peak_mib": 405.4,
+      "psnr_vs_fp32_db": 54.628,
+      "max_abs_diff_vs_fp32": 0.021279
+    },
+    "autocast_fp16": {
+      "valid": false,
+      "nonfinite_elements": 786432,
+      "note": "权重 fp32、计算 fp16，输出自动回到 fp32"
+    }
+  },
+  "known_limits": [
+    "逐像素比对只针对已保存的两张 PNG；若源图或权重不同则不可比",
+    "逐层诊断用 128x128 裁剪，全图分块推理可能有不同的数值路径",
+    "conv_microbench 只覆盖 64→64 3x3 一种形状，不代表全部层"
+  ]
+}

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GPU Lab · 本地算力实验室</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#1c2330; --muted:#65707f;
+    --line:#e3e7ee; --accent:#2b6cb0; --accent-soft:#eaf1fa;
+    --ok:#1f7a4d; --ok-soft:#e8f5ee; --warn:#a15c00; --warn-soft:#fdf2e3;
+    --err:#9b2c2c; --err-soft:#fdeceb; --mono:"Cascadia Mono","Consolas",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.6 "Microsoft YaHei","Segoe UI",system-ui,sans-serif}
+  header{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 22px;
+         display:flex;flex-wrap:wrap;gap:14px;align-items:center;position:sticky;top:0;z-index:9}
+  h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+  h1 span{color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+  .chip{background:var(--accent-soft);color:var(--accent);border-radius:6px;
+        padding:4px 9px;font-size:12px;white-space:nowrap}
+  .chip b{font-weight:600}
+  main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;padding:16px 22px 40px;max-width:1500px;margin:0 auto}
+  @media (max-width:960px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .panel h2{font-size:13px;margin:0 0 10px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+  .cat{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:600}
+  .exp{border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:7px;cursor:pointer;
+       transition:.12s;background:#fcfdff}
+  .exp:hover{border-color:#c9d6e6;background:#f8fbff}
+  .exp.active{border-color:var(--accent);background:var(--accent-soft)}
+  .exp .t{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .badge{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:500}
+  .b-verified{background:var(--ok-soft);color:var(--ok)}
+  .b-blocked{background:var(--err-soft);color:var(--err)}
+  .b-unverified{background:var(--warn-soft);color:var(--warn)}
+  .exp .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .field{display:flex;gap:10px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+  .field label{width:150px;font-size:12px;color:var(--muted)}
+  input,select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;
+               background:#fff;color:var(--ink);min-width:160px}
+  button{font:inherit;padding:7px 14px;border-radius:7px;border:1px solid transparent;
+         cursor:pointer;background:var(--accent);color:#fff;font-weight:500}
+  button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .status{font-size:12px;color:var(--muted)}
+  pre{margin:0;background:#fbfcfd;border:1px solid var(--line);border-radius:8px;
+      padding:10px 12px;max-height:340px;overflow:auto;font-family:var(--mono);
+      font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .meta{font-size:12px;color:var(--muted);margin:6px 0 12px}
+  .principle{background:var(--accent-soft);border-left:3px solid var(--accent);
+             padding:9px 12px;border-radius:0 6px 6px 0;font-size:12.5px;color:#2c3c52;margin:8px 0 12px}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:10px}
+  .shot{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .shot img{width:100%;height:130px;object-fit:cover;display:block;background:#f0f2f5}
+  .shot .cap{font-size:11px;color:var(--muted);padding:4px 6px;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:500}
+  .empty{color:var(--muted);font-size:12.5px;padding:8px 0}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .hline{height:1px;background:var(--line);margin:14px 0}
+  .bar{height:8px;background:#e9edf3;border-radius:5px;overflow:hidden;margin:8px 0 4px;display:none}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+  input[type=file]{padding:3px 0;border:none;background:transparent;min-width:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>GPU Lab <span>本地算力实验室</span></h1>
+  <div class="chips" id="chips"><span class="chip">正在读取硬件…</span></div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>实验中心</h2>
+    <div id="expList"></div>
+    <div class="hline"></div>
+    <h2>历史结果</h2>
+    <div id="history"><div class="empty">读取中…</div></div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <h2 id="runTitle">选择一个实验</h2>
+      <div class="meta" id="runMeta">左侧列表点选后，这里会出现可调参数与运行按钮。所有实验都在本机执行，不上传任何素材。</div>
+      <div class="principle" id="principle" style="display:none"></div>
+      <div id="params"></div>
+      <div id="uploadBox" style="display:none">
+        <div class="hline"></div>
+        <h2>素材上传</h2>
+        <div class="meta" id="uploadHint"></div>
+        <div class="row">
+          <input type="file" id="fileInput" multiple />
+          <span class="status" id="uploadStatus"></span>
+        </div>
+        <div class="meta" id="inputList"></div>
+      </div>
+      <div class="row">
+        <button id="runBtn" disabled>运行实验</button>
+        <button id="cancelBtn" class="ghost" disabled>取消任务</button>
+        <span class="status" id="status">空闲</span>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h2>实时日志</h2>
+      <div class="bar" id="progBarWrap"><i id="progBar"></i></div>
+      <div class="meta" id="progText"></div>
+      <pre id="log">等待任务…</pre>
+      <div class="meta" id="dur"></div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h2>结果与对比</h2>
+      <div id="artifacts"><div class="empty">运行实验后，这里会列出生成的图片、数据和报告。</div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let EXPS = [], CUR = null, JOB = null, NEXT = 0, POLL = null;
+
+const badge = s => `<span class="badge b-${s}">${
+  {verified:'已实测', blocked:'受阻', unverified:'未验证'}[s] || s}</span>`;
+
+async function loadHW(){
+  try{
+    const r = await fetch('/api/hw'); const d = await r.json();
+    const g = d.device.gpu, t = d.telemetry;
+    const chips = [];
+    chips.push(`<span class="chip"><b>CPU</b> ${d.device.cpu_name || '未知'} · ${d.cpu_threads} 线程</span>`);
+    if (g) {
+      chips.push(`<span class="chip"><b>GPU</b> ${g.name}</span>`);
+      chips.push(`<span class="chip"><b>显存</b> ${g.vram_total_mib} MiB · 占用 ${t.mem_used_mib} MiB</span>`);
+      chips.push(`<span class="chip"><b>温度</b> ${t.temp_c}°C · <b>功耗</b> ${t.power_w} W · <b>利用率</b> ${t.gpu_util_pct}%</span>`);
+      chips.push(`<span class="chip"><b>计算能力</b> ${g.compute_capability}</span>`);
+    } else {
+      chips.push(`<span class="chip">无可用 NVIDIA GPU：${d.device.why_no_cuda || '原因未知'}</span>`);
+    }
+    chips.push(`<span class="chip"><b>Torch</b> ${d.device.torch} · CUDA ${d.device.torch_cuda || '无'}</span>`);
+    $('#chips').innerHTML = chips.join('');
+  }catch(e){ $('#chips').innerHTML = '<span class="chip">硬件读取失败</span>'; }
+}
+
+async function loadExps(){
+  const r = await fetch('/api/experiments'); const d = await r.json();
+  EXPS = d.experiments;
+  let html = '';
+  for (const c of d.categories){
+    html += `<div class="cat">${c}</div>`;
+    for (const e of EXPS.filter(x => x.category === c)){
+      html += `<div class="exp" data-id="${e.id}">
+        <div class="t"><span>${e.title}</span>${badge(e.status)}</div>
+        <div class="d">${e.seconds_hint || ''}</div></div>`;
+    }
+  }
+  $('#expList').innerHTML = html;
+  document.querySelectorAll('.exp').forEach(el => el.onclick = () => select(el.dataset.id));
+}
+
+function select(id){
+  CUR = EXPS.find(e => e.id === id);
+  document.querySelectorAll('.exp').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+  $('#runTitle').textContent = CUR.title;
+  $('#runMeta').innerHTML = `依赖：${CUR.deps || '无'} ｜ 许可：${CUR.license || '本项目 MIT'} ｜ 局限：${CUR.limits || '见报告'}`;
+  $('#principle').style.display = 'block';
+  $('#principle').innerHTML = `<b>原理（给零基础）：</b>${CUR.principle || ''}`;
+  const ps = CUR.params || [];
+  $('#params').innerHTML = ps.length ? ps.map(p => {
+    const id = 'p_' + p.name;
+    if (p.type === 'choice'){
+      return `<div class="field"><label for="${id}">${p.label}</label>
+        <select id="${id}">${p.choices.map(c => `<option value="${c}" ${String(c)===String(p.default)?'selected':''}>${c===''?'（不转换）':c}</option>`).join('')}</select></div>`;
+    }
+    return `<div class="field"><label for="${id}">${p.label}</label>
+      <input id="${id}" value="${p.default ?? ''}" ${p.type==='int'?`type="number" min="${p.min}" max="${p.max}"`:''} /></div>`;
+  }).join('') : '<div class="empty">该实验无需参数，直接运行即可。</div>';
+  $('#runBtn').disabled = CUR.status === 'blocked';
+  $('#runBtn').textContent = CUR.status === 'blocked' ? '环境不满足，暂不可运行' : '运行实验';
+  $('#log').textContent = '等待任务…';
+  $('#dur').textContent = '';
+  $('#progBarWrap').style.display = 'none';
+  $('#progText').textContent = '';
+  $('#artifacts').innerHTML = '<div class="empty">运行实验后，这里会列出生成的图片、数据和报告。</div>';
+  loadInputs();
+}
+
+async function loadInputs(){
+  const box = $('#uploadBox');
+  if (!CUR || !CUR.input_dir){
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = 'block';
+  $('#uploadHint').textContent =
+    `上传到 ${CUR.input_dir}；单文件上限 64 MiB，可多选；与基线素材重名时自动加序号，绝不覆盖原文件。`;
+  try{
+    const r = await fetch('/api/inputs?exp=' + encodeURIComponent(CUR.id));
+    const d = await r.json();
+    if (d.error){ $('#inputList').textContent = d.error; return; }
+    $('#inputList').textContent = d.files.length
+      ? '现有素材：' + d.files.map(f => `${f.name}（${(f.size / 1024).toFixed(0)} KiB）`).join('、')
+      : '该目录暂无素材，脚本会用内置生成器造测试数据。';
+  }catch(e){ $('#inputList').textContent = '素材列表读取失败'; }
+}
+
+async function uploadFiles(files){
+  if (!CUR || !CUR.input_dir || !files.length) return;
+  $('#uploadStatus').textContent = '';
+  for (const f of files){
+    $('#uploadStatus').textContent = `上传 ${f.name}…`;
+    try{
+      const r = await fetch('/api/upload?exp=' + encodeURIComponent(CUR.id), {
+        method: 'POST',
+        headers: {'X-Filename': encodeURIComponent(f.name)},
+        body: f,
+      });
+      const d = await r.json();
+      $('#uploadStatus').textContent = r.ok
+        ? `已保存 ${d.dir}/${d.name}（${(d.size / 1024).toFixed(0)} KiB）`
+        : `失败：${d.error}`;
+    }catch(e){ $('#uploadStatus').textContent = '上传失败：' + e.message; }
+  }
+  loadInputs();
+}
+
+async function run(){
+  if (!CUR) return;
+  const params = {};
+  (CUR.params || []).forEach(p => { const el = $('#p_' + p.name); if (el) params[p.name] = el.value; });
+  $('#runBtn').disabled = true; $('#cancelBtn').disabled = false;
+  $('#log').textContent = ''; NEXT = 0; $('#status').textContent = '启动中…';
+  renderProgress(null);
+  try{
+    const r = await fetch('/api/run', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({id: CUR.id, params})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || '启动失败');
+    JOB = d.job_id; poll();
+  }catch(e){
+    $('#status').textContent = '启动失败：' + e.message;
+    $('#runBtn').disabled = false; $('#cancelBtn').disabled = true;
+  }
+}
+
+async function poll(){
+  if (!JOB) return;
+  try{
+    const r = await fetch(`/api/jobs/${JOB}?since=${NEXT}`);
+    if (r.status === 404){ $('#status').textContent = '任务已过期'; stop(); return; }
+    const d = await r.json();
+    if (d.log && d.log.length){
+      const box = $('#log');
+      box.textContent += (box.textContent ? '\n' : '') + d.log.join('\n');
+      box.scrollTop = box.scrollHeight;
+      NEXT = d.next;
+    }
+    $('#status').textContent = `${{running:'运行中',succeeded:'已完成',failed:'失败',cancelled:'已取消'}[d.status] || d.status}`;
+    $('#dur').textContent = `已用时 ${d.elapsed}s${d.returncode!==null?` ｜ 退出码 ${d.returncode}`:''}`;
+    renderProgress(d.progress);
+    if (d.status !== 'running'){
+      $('#runBtn').disabled = CUR && CUR.status === 'blocked';
+      $('#cancelBtn').disabled = true;
+      renderArtifacts(d.artifacts || []);
+      loadHistory();
+      stop();
+      return;
+    }
+    POLL = setTimeout(poll, 900);
+  }catch(e){ POLL = setTimeout(poll, 1500); }
+}
+
+function stop(){ if (POLL){ clearTimeout(POLL); POLL = null; } }
+
+function renderProgress(p){
+  // 认不到进度就整块隐藏——不编造百分比
+  if (!p){ $('#progBarWrap').style.display = 'none'; $('#progText').textContent = ''; return; }
+  $('#progBarWrap').style.display = 'block';
+  $('#progBar').style.width = Math.max(0, Math.min(100, p.pct)) + '%';
+  const bits = [`${p.stage} ${p.pct}%`];
+  if (p.moved) bits.push(p.moved);
+  if (p.rate) bits.push(p.rate);
+  $('#progText').textContent = bits.join(' ｜ ');
+}
+
+function renderArtifacts(items){
+  if (!items.length){ $('#artifacts').innerHTML = '<div class="empty">本次运行没有可展示的产物文件。</div>'; return; }
+  const imgs = items.filter(i => i.kind === 'image');
+  const data = items.filter(i => i.kind !== 'image');
+  let html = '';
+  if (imgs.length){
+    html += '<div class="gallery">' + imgs.map(i =>
+      `<div class="shot"><a href="/files/${i.path}" target="_blank"><img src="/files/${i.path}" loading="lazy"></a>
+       <div class="cap">${i.path.split('/').pop()}</div></div>`).join('') + '</div>';
+  }
+  if (data.length){
+    html += '<div class="hline"></div><table><tr><th>数据文件</th><th>大小</th></tr>' +
+      data.map(i => `<tr><td><a href="/files/${i.path}" target="_blank">${i.path}</a></td>
+        <td>${(i.size/1024).toFixed(1)} KiB</td></tr>`).join('') + '</table>';
+  }
+  $('#artifacts').innerHTML = html;
+}
+
+async function loadHistory(){
+  try{
+    const r = await fetch('/api/history'); const d = await r.json();
+    if (!d.history.length){ $('#history').innerHTML = '<div class="empty">还没有历史结果。</div>'; return; }
+    $('#history').innerHTML = '<table>' + d.history.map(h =>
+      `<tr><td><a href="/files/${h.path}" target="_blank">${h.title}</a><div class="cap" style="font-size:11px;color:#65707f">${h.mtime.replace('T',' ')}</div></td></tr>`
+    ).join('') + '</table>';
+  }catch(e){}
+}
+
+$('#runBtn').onclick = run;
+$('#fileInput').onchange = e => uploadFiles(e.target.files);
+$('#cancelBtn').onclick = async () => {
+  if (!JOB) return;
+  const r = await fetch(`/api/jobs/${JOB}/cancel`, {method:'POST'});
+  const d = await r.json();
+  $('#status').textContent = d.ok ? '已请求取消…' : (d.error || '取消失败');
+};
+
+async function restoreLast(id){
+  // 重新打开页面时，把该实验最近一次任务的结果填回来，避免"刷新就丢"
+  try{
+    const r = await fetch('/api/jobs?since=0'); const d = await r.json();
+    const j = (d.jobs || []).find(x => x.exp === id);
+    if (!j) return;
+    const jr = await fetch(`/api/jobs/${j.id}?since=0`);
+    const jd = await jr.json();
+    JOB = j.id;
+    $('#log').textContent = (jd.log || []).join('\n');
+    $('#status').textContent = `上次运行：${{running:'运行中',succeeded:'已完成',failed:'失败',cancelled:'已取消'}[jd.status] || jd.status}`;
+    $('#dur').textContent = `用时 ${jd.elapsed}s ｜ 退出码 ${jd.returncode}`;
+    renderArtifacts(jd.artifacts || []);
+    NEXT = jd.next;
+  }catch(e){}
+}
+
+loadHW(); loadExps().then(() => {
+  const want = new URLSearchParams(location.search).get('exp');
+  const id = want || 'bg_remove';
+  if (EXPS.some(e => e.id === id)) { select(id); restoreLast(id); }
+});
+loadHistory();
+setInterval(loadHW, 4000);
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "experiment": "08 本地大模型推理（Ollama）",
+  "measured_at": "2026-12-09T23:28:31",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "installer": {
+    "name": "Ollama",
+    "official_url": "https://ollama.com/download/windows",
+    "zip_url": "https://github.com/ollama/ollama/releases/latest/download/ollama-windows-amd64.zip",
+    "zip_size_bytes": 1742541101,
+    "installer_size_bytes": 2027628024,
+    "license": "MIT"
+  },
+  "model_requested": "qwen2.5:0.5b",
+  "known_limits": [
+    "TTFT 与 tokens/s 受 CPU 与显存带宽共同影响，单次测量波动较大",
+    "Ollama 的 eval_count 为服务端自报，非独立计数",
+    "显存占用取 nvidia-smi 瞬时值，可能错过峰值"
+  ],
+  "ollama_binary": "tools/ollama/ollama.exe (相对路径)",
+  "server_start_sec": 0.15,
+  "models_present": [
+    "qwen2.5:0.5b"
+  ],
+  "gpu_free_before_mib": "547",
+  "generate": {
+    "runs": [
+      {
+        "ttft_sec": 0.0911,
+        "total_sec": 0.793,
+        "chunks": 130,
+        "chars": 203,
+        "eval_count": 131,
+        "tokens_per_sec_reported": 190.83
+      },
+      {
+        "ttft_sec": 0.0201,
+        "total_sec": 0.545,
+        "chunks": 130,
+        "chars": 203,
+        "eval_count": 131,
+        "tokens_per_sec_reported": 250.62
+      },
+      {
+        "ttft_sec": 0.017,
+        "total_sec": 0.552,
+        "chunks": 130,
+        "chars": 203,
+        "eval_count": 131,
+        "tokens_per_sec_reported": 245.78
+      }
+    ],
+    "ttft_median_sec": 0.0201
+  },
+  "status": "ok",
+  "telemetry_after": {
+    "gpu_util_pct": "80",
+    "mem_used_mib": "547",
+    "temp_c": "62",
+    "power_w": "30.56",
+    "clock_sm_mhz": "1830",
+    "sampled_at": "2026-12-09T23:28:34",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "vram_state_note": "Ollama 为独立进程，PyTorch 无法读其显存；请以 nvidia-smi 为准"
+}

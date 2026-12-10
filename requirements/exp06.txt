@@ -1,0 +1,7 @@
+# 实验 06 背景去除：rembg + ONNX Runtime（CPU 版）
+# GPU 推理需改装 onnxruntime-gpu，并与 CUDA 12 的 cuDNN 匹配（本机未验证）
+-r base.txt
+rembg==2.0.90
+onnxruntime==1.32.0
+pymatting==1.1.16
+opencv-python-headless==5.1.0.95

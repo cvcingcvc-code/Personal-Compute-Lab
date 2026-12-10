@@ -1,0 +1,137 @@
+{
+  "experiment": "13 SHA-256 与工作量证明（教学）",
+  "measured_at": "2026-12-09T23:41:23",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_name": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "cpu_threads_torch": 6,
+    "torch": "2.14.1+cu130",
+    "torch_cuda": "13.0",
+    "cuda_available": true,
+    "gpu_count": 1,
+    "gpu": {
+      "name": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design",
+      "compute_capability": "7.5",
+      "sm_count": 24,
+      "vram_total_mib": 6144,
+      "tensor_core_arch": true,
+      "source": "torch.cuda.get_device_properties"
+    },
+    "driver": "581.80",
+    "power_limit_w": "[N/A]"
+  },
+  "safety": {
+    "pool": "未连接",
+    "wallet": "未使用",
+    "broadcast": "无",
+    "background": "无，运行结束即退出",
+    "note": "仅本地哈希计算，纯教学用途"
+  },
+  "cpu_cores_logical": 12,
+  "throughput": [
+    {
+      "size_mib": 1,
+      "median_ms": 3.7,
+      "throughput_mib_s": 270.2
+    },
+    {
+      "size_mib": 16,
+      "median_ms": 55.48,
+      "throughput_mib_s": 288.4
+    },
+    {
+      "size_mib": 64,
+      "median_ms": 181.64,
+      "throughput_mib_s": 352.4
+    }
+  ],
+  "pow_runs": [
+    {
+      "difficulty_hex_zeros": 1,
+      "expected_attempts": 16,
+      "attempts": 37,
+      "elapsed_sec": 0.0,
+      "hash_per_sec": 294351.6,
+      "found": {
+        "nonce": 36,
+        "hash": "0ec273110b1a4acd5762ad25d223bcb84ee4a1bc41d14056fc6752ca1102f31a"
+      },
+      "found_nonce_if_completed": true,
+      "note": "难度越高，期望尝试次数每级 ×16"
+    },
+    {
+      "difficulty_hex_zeros": 2,
+      "expected_attempts": 256,
+      "attempts": 153,
+      "elapsed_sec": 0.0,
+      "hash_per_sec": 477081.4,
+      "found": {
+        "nonce": 152,
+        "hash": "00ce097182d7578f33558b118421b2916857b59cb2e7d1b44e2fa57ca0f14570"
+      },
+      "found_nonce_if_completed": true,
+      "note": "难度越高，期望尝试次数每级 ×16"
+    },
+    {
+      "difficulty_hex_zeros": 3,
+      "expected_attempts": 4096,
+      "attempts": 242,
+      "elapsed_sec": 0.0,
+      "hash_per_sec": 608345.9,
+      "found": {
+        "nonce": 241,
+        "hash": "0008e3485625e22554822bc53ddcebc4b934a383a06e5379f51d37f88bbd7f6c"
+      },
+      "found_nonce_if_completed": true,
+      "note": "难度越高，期望尝试次数每级 ×16"
+    },
+    {
+      "difficulty_hex_zeros": 4,
+      "expected_attempts": 65536,
+      "attempts": 1589,
+      "elapsed_sec": 0.003,
+      "hash_per_sec": 468041.2,
+      "found": {
+        "nonce": 1588,
+        "hash": "0000368b87e6a524ec2c3ffc6ea4bcab0f16bae25c6c2197c83038bab078cdc4"
+      },
+      "found_nonce_if_completed": true,
+      "note": "难度越高，期望尝试次数每级 ×16"
+    }
+  ],
+  "telemetry_before": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "0",
+    "temp_c": "64",
+    "power_w": "3.27",
+    "clock_sm_mhz": "300",
+    "sampled_at": "2026-12-09T23:41:23",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  },
+  "known_limits": [
+    "SHA-256 无 GPU 内核，本实验只测 CPU，GPU 哈希率未验证",
+    "CPU 整机功耗无法通过 nvidia-smi 读取，电费只能按假设功率估算",
+    "单进程单线程，不代表多线程/多卡聚合算力"
+  ],
+  "cost_assumption": {
+    "cpu_package_power_w_assumed": 45,
+    "note": "i7-9750H 标称 TDP 45 W，此处按满载 45 W 估算，属假设值而非实测"
+  },
+  "estimate": {
+    "peak_hash_per_sec": 608345.9,
+    "assumed_power_w": 45,
+    "kwh_per_hour_at_assumed_power": 0.045,
+    "cost_per_hour_yuan_at_0_6": 0.027,
+    "kind": "估算值（功率为假设），不是实测功耗"
+  },
+  "telemetry_after": {
+    "gpu_util_pct": "0",
+    "mem_used_mib": "0",
+    "temp_c": "64",
+    "power_w": "3.33",
+    "clock_sm_mhz": "300",
+    "sampled_at": "2026-12-09T23:41:25",
+    "method": "nvidia-smi 瞬时采样，非峰值统计"
+  }
+}

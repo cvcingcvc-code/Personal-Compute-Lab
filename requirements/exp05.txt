@@ -1,0 +1,3 @@
+# 实验 05 批量图片处理：额外需要 OpenCV（非局部均值去噪、缩放）
+-r base.txt
+opencv-python-headless==5.1.0.95

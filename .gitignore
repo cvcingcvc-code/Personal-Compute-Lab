@@ -1,0 +1,88 @@
+# Python environments
+.venv/
+.venv-clean/
+.venv-test/
+venv/
+env/
+ENV/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Model binaries (large files, never commit)
+weights/*.pth
+weights/*.pt
+weights/*.onnx
+weights/*.bin
+
+# Generated test media and experiment outputs
+exp02_inputs/
+exp03_inputs/
+exp04_inputs/
+exp02_outputs/*
+exp03_outputs/*
+exp04_outputs/*
+*.mp4
+*.wav
+*.mp3
+
+# 报告里明确引用的交付物：必须收录，否则 GitHub 上会变成坏图/坏链接
+!exp02_outputs/comparison_before_after.png
+!exp04_outputs/transcript_*.txt
+!exp04_outputs/subtitle_*.srt
+
+# Secrets and local configuration
+.env
+*.key
+*.pem
+*.token
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# Keep real measurement data tracked:
+# results.json / results.csv / exp02_results.* / exp03_results.* / exp04_results.*
+
+# ---- v0.2 新增 ----
+# 数据集与大体积工具（不进版本库，按需下载）
+data/
+tools/
+*.zip
+
+# 新实验的输入素材与产物
+# 注意：只忽略大体积多媒体文件，不能整块忽略目录，
+# 否则下面的 !... 取反规则会失效（git 不会进入被忽略的目录）。
+exp05_inputs/
+exp05_outputs/*.png
+exp05_outputs/*.webp
+exp05_outputs_cpu/*.png
+exp05_outputs_webp/*.webp
+exp06_inputs/
+exp06_outputs/*.png
+exp07_outputs/frames_in/
+exp07_outputs/frames_out/
+exp07_outputs/*.mp4
+exp15_outputs/*.png
+docs/screenshots/*.tmp
+
+# 发布时不收录：早期无头截图，状态徽章已过期（显示"未验证"）或内容已被 v0.2.1 推翻，
+# 与最终结论不一致，保留在本地但不上传，避免误导读者。
+docs/screenshots/workbench.png
+docs/screenshots/report_preview.png
+
+# 明确跟踪：各实验的 results.json / CSV / 关键对比图 / 复核数据
+!review/*.json
+!exp0*_outputs/results.json
+!exp0*_outputs*/results.json
+!exp1*_outputs/results.json
+!exp14_outputs/cost_report.md
+!exp05_outputs*/batch_contact_sheet.png
+!exp06_outputs/*_preview.png

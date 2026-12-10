@@ -1,0 +1,7 @@
+﻿input,input_bytes,input_size,output,output_bytes,output_size,total_ms,size_change_pct,vram_peak_mib,tile_used,denoise_method
+noise_flat.png,120945,"[260, 200]",noise_flat_enhance.png,755186,"[1040, 800]",1144.64,524.4,545.8,256,
+real_case_degraded.png,133331,"[256, 256]",real_case_degraded_enhance.png,1179649,"[1024, 1024]",805.52,784.8,656.96,256,
+scene_a.png,3585,"[360, 270]",scene_a_enhance.png,1045583,"[1440, 1080]",1389.68,29065.5,746.52,256,
+scene_b.png,3217,"[320, 240]",scene_b_enhance.png,888810,"[1280, 960]",994.59,27528.5,670.84,256,
+scene_b_lowres_noisy.png,40230,"[160, 120]",scene_b_lowres_noisy_enhance.png,284326,"[640, 480]",251.03,606.8,237.87,256,
+text_card.png,19188,"[360, 270]",text_card_enhance.png,686877,"[1440, 1080]",1299.19,3479.7,746.52,256,
